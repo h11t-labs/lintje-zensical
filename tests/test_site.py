@@ -142,6 +142,11 @@ def test_not_found_page_loads_its_files(site: Path) -> None:
     )
     assert paths
     assert 'href: "/lintje-zensical/"' in html
+    # In the site's frame, with the menu built from the root.
+    assert "<lintje-shell" in html
+    context = context_of(html)
+    assert context["base"] == "/lintje-zensical"
+    assert context["nav"]
     for path in paths:
         assert (site / path).is_file(), path
 
@@ -193,7 +198,9 @@ def test_a_site_without_settings_gets_lintjes_defaults(tmp_path: Path) -> None:
     assert 'data-theme="rijksoverheid" data-style-version="classic"' in html
     assert context_of(html)["lintjeTheme"] == "rijksoverheid"
     # Without `site_url` the page for a missing address starts at the domain's root.
-    assert 'from "/assets/lintje/core.js"' in (site / "404.html").read_text()
+    not_found = (site / "404.html").read_text()
+    assert 'src="/assets/lintje-zensical/lintje-zensical.js"' in not_found
+    assert context_of(not_found)["base"] == ""
     assert '<link rel="icon" href="./assets/lintje-zensical/favicon.svg">' in html
 
 

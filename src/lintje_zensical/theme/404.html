@@ -1,5 +1,4 @@
-{#- The page for an address that does not exist: Lintje's error page, without the site's frame,
-    since its links are absolute from the site's root. -#}
+{#- The page for an address that does not exist: Lintje's error page in the site's frame. -#}
 {%- set lintje = config.extra.lintje if config.extra.lintje is defined else {} -%}
 {#- Lintje's own defaults: the Rijksoverheid theme, the classic house style until 1.0. -#}
 {%- set lintje_theme = lintje.theme | default("rijksoverheid") -%}
@@ -20,6 +19,7 @@
     {%- endif %}
     <link rel="stylesheet" href="{{ root }}/assets/lintje/fonts.css">
     <link rel="stylesheet" href="{{ root }}/assets/lintje/tokens.css">
+    <link rel="stylesheet" href="{{ root }}/assets/lintje/prose.css">
     <link rel="stylesheet" href="{{ root }}/assets/lintje-zensical/lintje-zensical.css">
     <script>
       (() => {
@@ -28,16 +28,50 @@
         document.documentElement.dataset.mode = dark ? "dark" : "light"
       })()
     </script>
+    <script type="module" src="{{ root }}/assets/lintje-zensical/lintje-zensical.js"></script>
     <script type="module">
-      import { setIconSource } from "{{ root }}/assets/lintje/core.js"
       import "{{ root }}/assets/lintje/tag/error-page.js"
-      setIconSource({ base: "{{ root }}/assets/lintje/icons/" })
       document.getElementById("error").links = [{ label: "Naar de startpagina", href: "{{ root }}/" }]
     </script>
   </head>
   <body>
-    <lintje-error-page id="error" code="404" level="1"
-      heading="Deze pagina bestaat niet"
-      text="Misschien is de pagina verplaatst of is het adres niet goed overgenomen."></lintje-error-page>
+    <lintje-shell id="shell">
+      <nav class="lintje-zensical-fallback" aria-label="Menu">
+        <a class="lintje-zensical-fallback__site" href="{{ root }}/">{{ config.site_name }}</a>
+      </nav>
+      <div class="lintje-zensical-page">
+        <lintje-sub-nav class="lintje-zensical-page__nav" id="section-nav" hidden></lintje-sub-nav>
+        <lintje-sub-nav class="lintje-zensical-page__toc" id="toc" hidden></lintje-sub-nav>
+        <div class="lintje-zensical-page__content">
+          <lintje-error-page id="error" code="404"
+            heading="Deze pagina bestaat niet"
+            text="Misschien is de pagina verplaatst of is het adres niet goed overgenomen."></lintje-error-page>
+        </div>
+      </div>
+      <lintje-footer slot="footer" id="footer"></lintje-footer>
+    </lintje-shell>
+    <lintje-app-search id="search" label="Zoeken in {{ config.site_name }}"></lintje-app-search>
+    {#- The frame from the root: this page stands at any address. -#}
+    <script type="application/json" id="lintje-zensical-context">
+      {{ {
+        "base": root,
+        "siteName": config.site_name,
+        "siteDescription": config.site_description,
+        "repoUrl": config.repo_url,
+        "repoName": config.repo_name,
+        "copyright": config.copyright,
+        "lintje": lintje,
+        "lintjeTheme": lintje_theme,
+        "nav": nav.items if nav is defined and nav else [],
+        "page": {
+          "title": "Pagina niet gevonden",
+          "url": "404.html",
+          "meta": {},
+          "toc": [],
+          "isHomepage": false,
+          "editUrl": none
+        }
+      } | tojson }}
+    </script>
   </body>
 </html>
