@@ -318,11 +318,20 @@ search.addEventListener('lintje-close', () => (search.open = false))
 
 const content = document.querySelector('.lintje-zensical-page__content')
 
-// A block that scrolls sideways gets a Tab stop, as lintje-prose gives it (WCAG 2.1.1).
-for (const block of content.querySelectorAll('pre')) {
-  block.tabIndex = 0
-  block.setAttribute('role', 'region')
-  block.setAttribute('aria-label', 'Codeblok')
+// A block that scrolls sideways gets a Tab stop, as lintje-prose gives it (WCAG 2.1.1). A table
+// can't scroll and still fill the column, so it scrolls in prose.css's wrapper, as in lintje-prose.
+const scroller = (element, label) => {
+  element.tabIndex = 0
+  element.setAttribute('role', 'region')
+  element.setAttribute('aria-label', label)
+}
+for (const block of content.querySelectorAll('pre')) scroller(block, 'Codeblok')
+for (const table of content.querySelectorAll('table')) {
+  const wrapper = document.createElement('div')
+  wrapper.className = 'lintje-prose__table'
+  table.replaceWith(wrapper)
+  wrapper.append(table)
+  scroller(wrapper, 'Tabel')
 }
 
 // A code block gets Lintje's copy button in its corner.

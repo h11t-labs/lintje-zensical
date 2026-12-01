@@ -5,7 +5,7 @@ en een versie uitbrengen. Voor het gebruik van het thema, zie de [README](README
 
 ## De bestanden van Lintje
 
-Het thema heeft de bestanden van Lintje nodig, versie 0.18.0 of later. Het script haalt de versie
+Het thema heeft de bestanden van Lintje nodig, versie 0.18.1 of later. Het script haalt de versie
 in `LINTJE_VERSION` van npm (daarvoor is `npm` nodig):
 
 ```bash
