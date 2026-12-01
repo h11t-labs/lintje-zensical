@@ -25,8 +25,9 @@ Deze repo is zelf de voorbeeldsite: `docs/` en `zensical.toml` gebruiken het the
 uv run zensical serve
 ```
 
-Na elke push naar `main` bouwt de workflow `docs` deze site en zet hem op
-[GitHub Pages](https://h11t-labs.github.io/lintje-zensical/).
+Na elke release zet de workflow Pages deze site op
+[GitHub Pages](https://h11t-labs.github.io/lintje-zensical/), vanaf de vrijgegeven commit: de site
+toont dus altijd een uitgebrachte versie. Met "Run workflow" bij Pages zet je `main` er met de hand op.
 
 ## Testen
 
@@ -46,9 +47,25 @@ er geen Python in de site staat. Zonder de bestanden van Lintje slaat hij over, 
 
 ## Uitbrengen
 
-Zet de versie in `pyproject.toml` (`uv version 0.2.0`), schrijf de regel in
-`CHANGELOG.md` en maak een release op GitHub met de tag `v<versie>`. De workflow `publish` haalt
-Lintje in de versie van `LINTJE_VERSION`, test, bouwt het pakket en zet het op PyPI.
+Een versie komt uit met een tag, zoals bij Lintje:
+
+1. Zet de versie in `pyproject.toml`: `uv version 0.2.0`.
+2. Geef haar een sectie in `CHANGELOG.md`: `## [0.2.0] - <datum>`, met de wijzigingen eronder.
+3. Commit dat op `main`, en zet en push de tag:
+
+```bash
+git tag v0.2.0
+```
+
+```bash
+git push origin v0.2.0
+```
+
+De tag start de workflow Release (`publish.yml`). Die draait eerst `ci.yml` en controleert dat de
+tag de versie in `pyproject.toml` is en dat de CHANGELOG haar sectie heeft. Daarna haalt hij Lintje
+in de versie van `LINTJE_VERSION`, bouwt het pakket, zet het op PyPI en maakt de GitHub-release,
+met de sectie uit de CHANGELOG als notities. Is Release geslaagd, dan zet Pages de documentatie
+van die versie online.
 
 ## Wat waar staat
 
@@ -60,5 +77,6 @@ Lintje in de versie van `LINTJE_VERSION`, test, bouwt het pakket en zet het op P
 | `src/lintje_zensical/theme/assets/lintje-zensical/lintje-zensical.css` | De indeling van de pagina en wat Markdown meer schrijft dan gewone html (meldingen, syntaxkleuren, voetnoten, takenlijsten) |
 | `src/lintje_zensical/theme/assets/lintje/` | De build van Lintje (niet in git, wel in het pakket) |
 | `scripts/sync-lintje.sh` | Vult die map vanuit een gebouwde Lintje |
+| `scripts/release_notes.py` | Haalt de sectie van een versie uit de CHANGELOG, voor de notities van haar release |
 | `LINTJE_VERSION` | De versie van Lintje (van npm) die de sync, CI en de release gebruiken |
 | `src/lintje_zensical/__init__.py` | Wat het entry point `mkdocs.themes` laadt; de themamap zelf blijft zo zonder Python-bestanden, die Zensical anders mee naar de site kopieert |

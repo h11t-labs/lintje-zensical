@@ -1,9 +1,11 @@
 name: ci
 
+# On main and on pull requests; a version tag runs it through publish.yml before anything ships.
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read

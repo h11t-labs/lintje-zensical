@@ -1,9 +1,12 @@
-name: docs
+# Publishes the documentation in docs/, built with the theme itself, on GitHub Pages once
+# publish.yml has released a version, so the site shows a released version; "Run workflow"
+# publishes main by hand.
+name: Pages
 
-# The example site in docs/, built with the theme from this repository, on GitHub Pages.
 on:
-  push:
-    branches: [main]
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -11,14 +14,17 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
+          # After a release: the released commit, not the default branch.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           # The revision-date plugin reads each page's last change from the history.
           fetch-depth: 0
       - uses: actions/setup-node@v5
@@ -35,8 +41,6 @@ jobs:
 
   deploy:
     needs: build
-    # Pages on the free plan needs a public repository; until then the build alone checks the site.
-    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
