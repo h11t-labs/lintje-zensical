@@ -7,13 +7,17 @@
 {#- The page answers for any address, so its links start at the site's root: Zensical's
     `base_url` is the path of `site_url` (`/lintje-zensical` on GitHub Pages), or `/`. -#}
 {%- set root = base_url if base_url is defined and base_url != "/" else "" -%}
+{%- set own_favicon = config.theme.favicon and config.theme.favicon != "assets/images/favicon.png" -%}
+{%- set favicon = config.theme.favicon if own_favicon else ("assets/lintje-zensical/favicon.svg" if lintje_theme == "rijksoverheid" else "") -%}
 <!doctype html>
 <html lang="{{ config.theme.language }}" data-theme="{{ lintje_theme }}" data-style-version="{{ style_version }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Pagina niet gevonden — {{ config.site_name }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ root }}/assets/lintje-zensical/favicon.svg">
+    {%- if favicon %}
+    <link rel="icon" href="{{ root }}/{{ favicon }}">
+    {%- endif %}
     <link rel="stylesheet" href="{{ root }}/assets/lintje/fonts.css">
     <link rel="stylesheet" href="{{ root }}/assets/lintje/tokens.css">
     <link rel="stylesheet" href="{{ root }}/assets/lintje-zensical/lintje-zensical.css">

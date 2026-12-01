@@ -1,3 +1,10 @@
+---
+description: Een Zensical-site in de Rijkshuisstijl, met de bouwstenen van Lintje.
+hero:
+  action: Aan de slag
+  href: aan-de-slag/
+---
+
 # Lintje voor Zensical
 
 Met het thema `lintje` ziet een [Zensical](https://zensical.org/)-site eruit als een site in de
@@ -5,14 +12,13 @@ Rijkshuisstijl. Het kader, het menu en de opmaak van de tekst komen uit
 [Lintje](https://github.com/h11t-labs/lintje), het design system van de Rijkshuisstijl. Ze volgen
 het thema, de huisstijl en de modus die je kiest.
 
-[Aan de slag](aan-de-slag/index.md){ .md-button .md-button--primary }
 [Hoe het werkt](achtergrond/hoe-het-werkt.md){ .md-button }
 
 ## Wat je krijgt
 
 - De logobalk met het embleem van je organisatie, en een menubalk met de secties van je site.
 - Per sectie haar pagina's naast de tekst, en "Op deze pagina" met de koppen van de pagina.
-- Een kopband met het kruimelpad, de datum van de laatste wijziging en een link om te bewerken.
+- Een kopband met het kruimelpad, de datum van de laatste wijziging en een knop om te bewerken.
 - Zoeken over de hele site, en een voet met je eigen links.
 
 !!! note "Licht en donker"

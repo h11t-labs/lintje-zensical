@@ -4,6 +4,8 @@
 import { setIconSource } from '../lintje/core.js'
 import '../lintje/tag/shell.js'
 import '../lintje/tag/page-header.js'
+import '../lintje/tag/hero.js'
+import '../lintje/tag/icon-button.js'
 import '../lintje/tag/breadcrumbs.js'
 import '../lintje/tag/sub-nav.js'
 import '../lintje/tag/footer.js'
@@ -113,45 +115,55 @@ shell.addEventListener('lintje-view-change', (event) => {
 
 // The page's h1 is its title; the menu may give it a shorter name.
 const h1 = page.toc.length === 1 && page.toc[0].level === 1 ? page.toc[0] : null
-document.getElementById('page-header').data = {
-  title: h1?.title ?? page.title,
-  description: page.meta?.description,
+const title = h1?.title ?? page.title
+
+// The start page opens with Lintje's hero; `hero` in its front matter may add one link onward.
+const hero = document.getElementById('hero')
+if (hero) {
+  const { action, href } = page.meta?.hero ?? {}
+  Object.assign(hero, { heading: title, description: page.meta?.description ?? context.siteDescription })
+  if (action && href) Object.assign(hero, { action, href: /^[a-z]+:|^\//i.test(href) ? href : link(href) })
 }
 
-// The facts under the title: when the page last changed (Zensical's git-revision-date-localized
-// plugin) and where to change it (`edit_uri`). The header's meta line draws links in its own ink.
-const facts = []
-const changed = page.meta?.git_revision_date_localized_raw_date
-if (changed) {
-  const time = document.createElement('time')
-  time.dateTime = page.meta.git_revision_date_localized_raw_iso_date ?? ''
-  time.textContent = changed
-  facts.push(['Laatst gewijzigd op ', time])
-}
-if (page.editUrl) {
-  const edit = document.createElement('a')
-  edit.href = page.editUrl
-  edit.textContent = 'Bewerk deze pagina'
-  facts.push([edit])
-}
-if (facts.length) {
-  const line = document.createElement('p')
-  line.slot = 'meta'
-  facts.forEach((parts, index) => line.append(...(index ? [' · '] : []), ...parts))
-  document.getElementById('page-header').append(line)
+const pageHeader = document.getElementById('page-header')
+if (pageHeader) {
+  pageHeader.data = { title, description: page.meta?.description }
+
+  // When the page last changed: Zensical's git-revision-date-localized plugin.
+  const changed = page.meta?.git_revision_date_localized_raw_date
+  if (changed) {
+    const line = document.createElement('p')
+    const time = document.createElement('time')
+    time.dateTime = page.meta.git_revision_date_localized_raw_iso_date ?? ''
+    time.textContent = changed
+    line.slot = 'meta'
+    line.append('Laatst gewijzigd op ', time)
+    pageHeader.append(line)
+  }
+
+  // Where to change it (`edit_uri`): a pencil among the header's actions, which turns to its
+  // reverse on the band by itself.
+  if (page.editUrl) {
+    const edit = document.createElement('lintje-icon-button')
+    edit.slot = 'actions'
+    edit.icon = 'functioneel-bewerken'
+    edit.label = 'Bewerk deze pagina'
+    edit.addEventListener('click', () => location.assign(page.editUrl))
+    pageHeader.append(edit)
+  }
 }
 
 const crumbs = document.getElementById('crumbs')
 const home = context.nav[0]
-if (page.isHomepage || !home) {
-  crumbs.hidden = true
-} else {
+if (crumbs && home) {
   crumbs.items = [
     { label: home.title, href: link(home.url) },
     // A section has no page of its own: its link opens its first page, as in the bar.
     ...path.map((section) => ({ label: section.title, href: link(firstPage(section).url) })),
     { label: page.title },
   ]
+} else if (crumbs) {
+  crumbs.hidden = true
 }
 
 /* The section's pages, beside the text ----------------------------------------------------- */

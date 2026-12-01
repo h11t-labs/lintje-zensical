@@ -44,9 +44,12 @@ Een paar gewone instellingen van Zensical komen ook in beeld:
 
 - `site_description` staat bovenin de voet.
 - `repo_url` staat als link naar de broncode in de voet.
-- `edit_uri` geeft elke pagina een link "Bewerk deze pagina" onder de titel. Bij GitHub zet
+- `edit_uri` geeft elke pagina een potlood "Bewerk deze pagina" in de kop. Bij GitHub zet
   Zensical `edit/master/docs` als je niets opgeeft, dus noem je branch: `edit_uri = "edit/main/docs/"`.
 - `copyright` staat rechtsonder in de voet.
+- `favicon` onder `[project.theme]` is het icoon in het tabblad, als pad onder `docs/`. Zonder
+  krijgt het thema `rijksoverheid` het lint van de huisstijl. De andere thema's hebben geen eigen
+  favicon: geef er daar zelf een.
 - Met de plug-in `git-revision-date-localized` staat "Laatst gewijzigd op …" onder de titel.
 
 ## Per pagina
@@ -56,6 +59,15 @@ In de front matter van een pagina:
 - `description` staat als regel onder de titel, en in de `<meta name="description">` van de pagina.
 - `icon` is het icoon van de pagina in het smalle zijmenu, als bestandsnaam uit de iconen van
   Lintje (`functioneel-home`).
+
+De startpagina opent met een hero, met de titel en de `description` van de pagina. Met `hero`
+in haar front matter krijgt hij een link verder, naar een pagina van de site of een ander adres:
+
+```yaml
+hero:
+  action: Aan de slag
+  href: aan-de-slag/
+```
 
 Bij zoeken staat onder elke pagina een stukje tekst waarin de term voorkomt.
 

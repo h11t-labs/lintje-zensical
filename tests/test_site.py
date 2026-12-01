@@ -154,6 +154,24 @@ def test_search_index_covers_every_page(site: Path) -> None:
         assert ("" if url == "." else f"{url}/") in locations
 
 
+def test_start_page_opens_with_the_hero(site: Path) -> None:
+    html = (site / "index.html").read_text()
+    assert '<lintje-hero slot="full"' in html
+    assert "<lintje-page-header" not in html
+    assert context_of(html)["page"]["meta"]["hero"]["href"] == "aan-de-slag/"
+    other = (site / "aan-de-slag" / "index.html").read_text()
+    assert "<lintje-hero" not in other
+    assert "<lintje-page-header" in other
+
+
+def test_frame_modules_are_preloaded(site: Path) -> None:
+    html = (site / "index.html").read_text()
+    preloads = re.findall(r'<link rel="modulepreload" href="([^"]+)"', html)
+    assert preloads
+    for href in preloads:
+        assert (site / href).resolve().is_file(), href
+
+
 def test_page_description_reaches_head_and_context(site: Path) -> None:
     html = (site / "aan-de-slag" / "installeren" / "index.html").read_text()
     text = "Het pakket toevoegen aan een Zensical-site."
@@ -176,3 +194,28 @@ def test_a_site_without_settings_gets_lintjes_defaults(tmp_path: Path) -> None:
     assert context_of(html)["lintjeTheme"] == "rijksoverheid"
     # Without `site_url` the page for a missing address starts at the domain's root.
     assert 'from "/assets/lintje/core.js"' in (site / "404.html").read_text()
+    assert '<link rel="icon" href="./assets/lintje-zensical/favicon.svg">' in html
+
+
+@pytest.mark.parametrize(
+    ("settings", "icon"),
+    [
+        ('[project.extra.lintje]\ntheme = "marine"\n', None),
+        ('favicon = "assets/eigen.svg"\n', "assets/eigen.svg"),
+    ],
+    ids=["theme-without-favicon", "own-favicon"],
+)
+def test_favicon(tmp_path: Path, settings: str, icon: str | None) -> None:
+    need_lintje()
+    (tmp_path / "docs" / "assets").mkdir(parents=True)
+    (tmp_path / "docs" / "index.md").write_text("# Welkom\n")
+    (tmp_path / "docs" / "assets" / "eigen.svg").write_text("<svg/>")
+    theme = settings if settings.startswith("favicon") else ""
+    extra = "" if theme else settings
+    (tmp_path / "zensical.toml").write_text(
+        f'[project]\nsite_name = "Icoon"\n\n[project.theme]\nname = "lintje"\n{theme}\n{extra}'
+    )
+    site = build(tmp_path)
+    for page in (site / "index.html", site / "404.html"):
+        links = re.findall(r'<link rel="icon" href="([^"]+)">', page.read_text())
+        assert [link.lstrip("./") for link in links] == ([icon] if icon else [])

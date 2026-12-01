@@ -100,11 +100,22 @@ lintje-shell:defined > .lintje-zensical-fallback {
   display: none;
 }
 
-/* The page header carries the title once it draws; until then Markdown's own h1 is the title. */
-html:has(lintje-page-header:defined) .lintje-zensical-page__content > h1:first-child {
+/* The page waits a moment for the frame rather than show this way around for an instant; without
+   script it appears after that moment. */
+lintje-shell:not(:defined) {
+  visibility: hidden;
+  animation: lintje-zensical-reveal 0s 1.5s forwards;
+}
+@keyframes lintje-zensical-reveal {
+  to { visibility: visible; }
+}
+
+/* The page header or the hero carries the title once it draws; until then Markdown's own h1 is
+   the title. */
+html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__content > h1:first-child {
   display: none;
 }
-html:has(lintje-page-header:defined) .lintje-zensical-page__content > h1:first-child + * {
+html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__content > h1:first-child + * {
   margin-top: 0;
 }
 
