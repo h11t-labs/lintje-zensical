@@ -325,13 +325,16 @@ const scroller = (element, label) => {
   element.setAttribute('role', 'region')
   element.setAttribute('aria-label', label)
 }
-for (const block of content.querySelectorAll('pre')) scroller(block, 'Codeblok')
+// Code with line numbers is a table of its own (`highlighttable`): its wrapper is the one Tab stop.
+for (const block of content.querySelectorAll('pre')) {
+  if (!block.closest('.highlighttable')) scroller(block, 'Codeblok')
+}
 for (const table of content.querySelectorAll('table')) {
   const wrapper = document.createElement('div')
   wrapper.className = 'lintje-prose__table'
   table.replaceWith(wrapper)
   wrapper.append(table)
-  scroller(wrapper, 'Tabel')
+  scroller(wrapper, table.classList.contains('highlighttable') ? 'Codeblok' : 'Tabel')
 }
 
 // A code block gets Lintje's copy button in its corner.

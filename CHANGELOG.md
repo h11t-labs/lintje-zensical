@@ -25,7 +25,8 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 ### Opgelost
 
 - Een tabel die breder is dan de kolom, scrolt in haar eigen vlak, met een Tab-stop "Tabel". De
-  pagina blijft zo breed als het scherm; op een telefoon schoof ze eerst zijwaarts.
+  pagina blijft zo breed als het scherm; op een telefoon schoof ze eerst zijwaarts. Een codeblok
+  met regelnummers scrolt zo ook, als één Tab-stop "Codeblok".
 
 ## [0.1.0] - 2026-12-01
 
