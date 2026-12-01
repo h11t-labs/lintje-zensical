@@ -100,11 +100,22 @@ lintje-shell:defined > .lintje-zensical-fallback {
   display: none;
 }
 
-/* The page header carries the title once it draws; until then Markdown's own h1 is the title. */
-html:has(lintje-page-header:defined) .lintje-zensical-page__content > h1:first-child {
+/* The page waits a moment for the frame rather than show this way around for an instant; on a
+   slow line it appears after that moment, and without script at once (a `noscript` rule). */
+lintje-shell:not(:defined) {
+  visibility: hidden;
+  animation: lintje-zensical-reveal 0s 1.5s forwards;
+}
+@keyframes lintje-zensical-reveal {
+  to { visibility: visible; }
+}
+
+/* The page header or the hero carries the title once it draws; until then Markdown's own h1 is
+   the title. */
+html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__content > h1:first-child {
   display: none;
 }
-html:has(lintje-page-header:defined) .lintje-zensical-page__content > h1:first-child + * {
+html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__content > h1:first-child + * {
   margin-top: 0;
 }
 
@@ -147,6 +158,18 @@ html:has(lintje-page-header:defined) .lintje-zensical-page__content > h1:first-c
 .lintje-zensical-page__content .tabbed-set > input:focus-visible ~ .tabbed-labels {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);
+}
+
+/* When the page last changed: a quiet line under the text. */
+.lintje-zensical-page__content > .lintje-zensical-page__changed {
+  margin-top: var(--space-8);
+  color: var(--color-text-muted);
+  font: var(--text-small);
+}
+/* Below 768 px the bar folds into a menu where a lone pencil has no label; the line under the
+   text carries the edit link there. */
+@media screen and (max-width: 767.98px) {
+  lintje-shell > lintje-icon-button[slot='end'] { display: none; }
 }
 
 /* --- What Markdown writes beyond plain HTML ------------------------------------------------ */

@@ -4,6 +4,8 @@
 import { setIconSource } from '../lintje/core.js'
 import '../lintje/tag/shell.js'
 import '../lintje/tag/page-header.js'
+import '../lintje/tag/hero.js'
+import '../lintje/tag/icon-button.js'
 import '../lintje/tag/breadcrumbs.js'
 import '../lintje/tag/sub-nav.js'
 import '../lintje/tag/footer.js'
@@ -113,13 +115,32 @@ shell.addEventListener('lintje-view-change', (event) => {
 
 // The page's h1 is its title; the menu may give it a shorter name.
 const h1 = page.toc.length === 1 && page.toc[0].level === 1 ? page.toc[0] : null
-document.getElementById('page-header').data = {
-  title: h1?.title ?? page.title,
-  description: page.meta?.description,
+const title = h1?.title ?? page.title
+
+// The start page opens with Lintje's hero; `hero` in its front matter may add one link onward.
+const hero = document.getElementById('hero')
+if (hero) {
+  const { action, href } = page.meta?.hero ?? {}
+  Object.assign(hero, { heading: title, description: page.meta?.description ?? context.siteDescription })
+  if (action && href) Object.assign(hero, { action, href: /^([a-z]+:|[/#?])/i.test(href) ? href : link(href) })
 }
 
-// The facts under the title: when the page last changed (Zensical's git-revision-date-localized
-// plugin) and where to change it (`edit_uri`). The header's meta line draws links in its own ink.
+const pageHeader = document.getElementById('page-header')
+if (pageHeader) pageHeader.data = { title, description: page.meta?.description }
+
+// Where to change the page (`edit_uri`): a pencil at the end of the bar, so the head stays short.
+if (page.editUrl) {
+  const edit = document.createElement('lintje-icon-button')
+  edit.slot = 'end'
+  edit.icon = 'functioneel-bewerken'
+  edit.label = 'Bewerk deze pagina'
+  edit.variant = 'flat'
+  edit.addEventListener('click', () => location.assign(page.editUrl))
+  shell.append(edit)
+}
+
+// Under the text: when the page last changed (Zensical's git-revision-date-localized plugin), and
+// the edit link once more, for the narrow screen where the bar has no room for the pencil.
 const facts = []
 const changed = page.meta?.git_revision_date_localized_raw_date
 if (changed) {
@@ -136,22 +157,22 @@ if (page.editUrl) {
 }
 if (facts.length) {
   const line = document.createElement('p')
-  line.slot = 'meta'
+  line.className = 'lintje-zensical-page__changed'
   facts.forEach((parts, index) => line.append(...(index ? [' · '] : []), ...parts))
-  document.getElementById('page-header').append(line)
+  document.querySelector('.lintje-zensical-page__content')?.append(line)
 }
 
 const crumbs = document.getElementById('crumbs')
 const home = context.nav[0]
-if (page.isHomepage || !home) {
-  crumbs.hidden = true
-} else {
+if (crumbs && home) {
   crumbs.items = [
     { label: home.title, href: link(home.url) },
     // A section has no page of its own: its link opens its first page, as in the bar.
     ...path.map((section) => ({ label: section.title, href: link(firstPage(section).url) })),
     { label: page.title },
   ]
+} else if (crumbs) {
+  crumbs.hidden = true
 }
 
 /* The section's pages, beside the text ----------------------------------------------------- */

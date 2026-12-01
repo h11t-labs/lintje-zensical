@@ -19,8 +19,10 @@ Rijkshuisstijl, met de bouwstenen van [Lintje](https://github.com/h11t-labs/lint
 - **Opmaak voor documentatie.** Codeblokken met een kopieerknop, tabbladen, meldingen,
   tabellen, voetnoten en takenlijsten. Elementen van Lintje, zoals kerncijfers en grafieken, kun
   je in een pagina zetten.
-- **Datum en bewerklink.** Onder elke titel staat wanneer de pagina het laatst veranderde en een
-  link om haar te bewerken.
+- **Bewerken en datum.** Een potlood in de menubalk opent de pagina om te bewerken. Onder de tekst
+  staat wanneer ze het laatst veranderde.
+- **Een hero op de startpagina.** De startpagina opent met een brede band met titel, inleiding en
+  een link verder.
 
 <table>
   <tr>
@@ -115,9 +117,10 @@ Een paar gewone instellingen van Zensical komen ook in beeld:
 | `site_url` | Het adres van de site; staat ze in een submap, zoals op GitHub Pages, dan vindt de pagina "niet gevonden" haar bestanden daar |
 | `site_description` | Bovenin de voet |
 | `repo_url` | Een link naar de broncode in de voet |
-| `edit_uri` | "Bewerk deze pagina" onder de titel. Bij GitHub zet Zensical `edit/master/docs` als je niets opgeeft, dus noem je branch: `edit_uri = "edit/main/docs/"` |
+| `edit_uri` | Een potlood "Bewerk deze pagina" in de menubalk, en de link onder de tekst. Bij GitHub zet Zensical `edit/master/docs` als je niets opgeeft, dus noem je branch: `edit_uri = "edit/main/docs/"` |
 | `copyright` | Rechtsonder in de voet |
-| `[project.plugins.git-revision-date-localized]` | "Laatst gewijzigd op …" onder de titel, uit git |
+| `[project.theme] favicon` | Het icoon in het tabblad, als pad onder `docs/`. Zonder krijgt een site van de Rijksoverheid het lint van de huisstijl; de andere thema's hebben geen eigen favicon, dus geef er daar zelf een |
+| `[project.plugins.git-revision-date-localized]` | "Laatst gewijzigd op …" onder de tekst, uit git |
 
 ### Per pagina
 
@@ -134,6 +137,18 @@ icon: functioneel-home
 
 `description` staat onder de titel en in de beschrijving voor zoekmachines. `icon` is het icoon
 van de pagina in het smalle zijmenu (`layout = "side"`).
+
+De startpagina opent met een hero: de titel en de `description` van de pagina op een brede band.
+Met `hero` in haar front matter krijgt hij een link verder:
+
+```markdown
+---
+description: Alles over het thema.
+hero:
+  action: Aan de slag
+  href: aan-de-slag/
+---
+```
 
 ### Het menu
 

@@ -5,6 +5,10 @@
 {%- set lintje_theme = lintje.theme | default("rijksoverheid") -%}
 {%- set style_version = lintje.style_version | default("classic") -%}
 {%- set is_home = page.url == "" -%}
+{#- The site's own `favicon`; Zensical's default stands for none. Without one, a Rijksoverheid
+    site gets the house style's ribbon; the other themes' emblems have no favicon of their own. -#}
+{%- set own_favicon = config.theme.favicon and config.theme.favicon != "assets/images/favicon.png" -%}
+{%- set favicon = config.theme.favicon if own_favicon else ("assets/lintje-zensical/favicon.svg" if lintje_theme == "rijksoverheid" else "") -%}
 {%- set description = page.meta.description if page.meta.description is defined else config.site_description -%}
 {#- Where a menu entry leads: a page, or the first page of a section. -#}
 {%- macro first_url(item) -%}
@@ -25,11 +29,15 @@
     <meta name="description" content="{{ description }}">
     {%- endif %}
     <title>{% if page.title and not is_home %}{{ page.title }} — {% endif %}{{ config.site_name }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ 'assets/lintje-zensical/favicon.svg' | url }}">
+    {%- if favicon %}
+    <link rel="icon" href="{{ favicon | url }}">
+    {%- endif %}
     <link rel="stylesheet" href="{{ 'assets/lintje/fonts.css' | url }}">
     <link rel="stylesheet" href="{{ 'assets/lintje/tokens.css' | url }}">
     <link rel="stylesheet" href="{{ 'assets/lintje/prose.css' | url }}">
     <link rel="stylesheet" href="{{ 'assets/lintje-zensical/lintje-zensical.css' | url }}">
+    {#- Without script the frame never comes: the page shows at once instead of after the wait. -#}
+    <noscript><style>lintje-shell:not(:defined) { visibility: visible; animation: none; }</style></noscript>
     <script>
       // The reader's mode before the first paint, so a dark page never flashes light.
       (() => {
@@ -39,6 +47,10 @@
       })()
     </script>
     <script type="module" src="{{ 'assets/lintje-zensical/lintje-zensical.js' | url }}"></script>
+    {#- The frame's modules at once, not one level of imports after the other. -#}
+    {%- for module in ["core", "tag/shell", "tag/page-header", "tag/hero", "tag/icon-button", "tag/breadcrumbs", "tag/sub-nav", "tag/footer", "tag/app-search", "tag/tabs", "tag/copy-button"] %}
+    <link rel="modulepreload" href="{{ ('assets/lintje/' ~ module ~ '.js') | url }}">
+    {%- endfor %}
   </head>
   <body>
     <lintje-shell id="shell">
@@ -49,9 +61,13 @@
         <ul>{{ fallback_items(nav.items) }}
         </ul>
       </nav>
+      {%- if is_home %}
+      <lintje-hero slot="full" id="hero"></lintje-hero>
+      {%- else %}
       <lintje-page-header slot="header" id="page-header">
         <lintje-breadcrumbs slot="breadcrumbs" id="crumbs"></lintje-breadcrumbs>
       </lintje-page-header>
+      {%- endif %}
       <div class="lintje-zensical-page">
         <lintje-sub-nav class="lintje-zensical-page__nav" id="section-nav"></lintje-sub-nav>
         <lintje-sub-nav class="lintje-zensical-page__toc" id="toc" expanded label="Op deze pagina"></lintje-sub-nav>
