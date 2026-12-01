@@ -183,13 +183,23 @@ zien, ook kerncijfers en een grafiek.
 Het thema volgt Zensical 0.1. Omdat Zensical nog voor versie 1.0 is, vraagt het pakket
 `zensical>=0.1.4,<0.2`; een nieuwe versie van Zensical komt pas na een test.
 
+## Lintje, Slides en Zensical
+
+Op Lintje bouwen twee pakketten voort. Alle drie tekenen ze dezelfde huisstijl, in dezelfde
+thema's, in licht en donker:
+
+| Pakket | Wat het is | Bekijken |
+|---|---|---|
+| [Lintje](https://github.com/h11t-labs/lintje) | De Rijkshuisstijl als web components, voor applicaties en websites. | [voorbeelden en stijlgids](https://h11t-labs.github.io/lintje/) |
+| [Lintje Slides](https://github.com/h11t-labs/lintje-slides) | Presentaties in HTML, te tonen in de browser en te exporteren als pdf. | [voorbeelddeck](https://h11t-labs.github.io/lintje-slides/) |
+| [Lintje voor Zensical](https://github.com/h11t-labs/lintje-zensical) | Een thema voor [Zensical](https://zensical.org/): documentatie in Markdown, als site in de Rijkshuisstijl. | [documentatie](https://h11t-labs.github.io/lintje-zensical/) |
+
 ## Meer
 
 - [CHANGELOG.md](https://github.com/h11t-labs/lintje-zensical/blob/main/CHANGELOG.md): wat er
   per versie veranderde.
 - [CONTRIBUTING.md](https://github.com/h11t-labs/lintje-zensical/blob/main/CONTRIBUTING.md): aan
   het thema zelf werken, testen en uitbrengen.
-- [Lintje](https://github.com/h11t-labs/lintje): het design system waar het thema op bouwt.
 - [De documentatie](https://h11t-labs.github.io/lintje-zensical/): gemaakt met het thema zelf.
 
 ## Licentie
