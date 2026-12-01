@@ -126,31 +126,40 @@ if (hero) {
 }
 
 const pageHeader = document.getElementById('page-header')
-if (pageHeader) {
-  pageHeader.data = { title, description: page.meta?.description }
+if (pageHeader) pageHeader.data = { title, description: page.meta?.description }
 
-  // When the page last changed: Zensical's git-revision-date-localized plugin.
-  const changed = page.meta?.git_revision_date_localized_raw_date
-  if (changed) {
-    const line = document.createElement('p')
-    const time = document.createElement('time')
-    time.dateTime = page.meta.git_revision_date_localized_raw_iso_date ?? ''
-    time.textContent = changed
-    line.slot = 'meta'
-    line.append('Laatst gewijzigd op ', time)
-    pageHeader.append(line)
-  }
+// Where to change the page (`edit_uri`): a pencil at the end of the bar, so the head stays short.
+if (page.editUrl) {
+  const edit = document.createElement('lintje-icon-button')
+  edit.slot = 'end'
+  edit.icon = 'functioneel-bewerken'
+  edit.label = 'Bewerk deze pagina'
+  edit.variant = 'flat'
+  edit.addEventListener('click', () => location.assign(page.editUrl))
+  shell.append(edit)
+}
 
-  // Where to change it (`edit_uri`): a pencil among the header's actions, which turns to its
-  // reverse on the band by itself.
-  if (page.editUrl) {
-    const edit = document.createElement('lintje-icon-button')
-    edit.slot = 'actions'
-    edit.icon = 'functioneel-bewerken'
-    edit.label = 'Bewerk deze pagina'
-    edit.addEventListener('click', () => location.assign(page.editUrl))
-    pageHeader.append(edit)
-  }
+// Under the text: when the page last changed (Zensical's git-revision-date-localized plugin), and
+// the edit link once more, for the narrow screen where the bar has no room for the pencil.
+const facts = []
+const changed = page.meta?.git_revision_date_localized_raw_date
+if (changed) {
+  const time = document.createElement('time')
+  time.dateTime = page.meta.git_revision_date_localized_raw_iso_date ?? ''
+  time.textContent = changed
+  facts.push(['Laatst gewijzigd op ', time])
+}
+if (page.editUrl) {
+  const edit = document.createElement('a')
+  edit.href = page.editUrl
+  edit.textContent = 'Bewerk deze pagina'
+  facts.push([edit])
+}
+if (facts.length) {
+  const line = document.createElement('p')
+  line.className = 'lintje-zensical-page__changed'
+  facts.forEach((parts, index) => line.append(...(index ? [' · '] : []), ...parts))
+  document.querySelector('.lintje-zensical-page__content')?.append(line)
 }
 
 const crumbs = document.getElementById('crumbs')

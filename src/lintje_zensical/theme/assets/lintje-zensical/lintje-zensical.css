@@ -160,6 +160,18 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
   outline-offset: var(--focus-offset);
 }
 
+/* When the page last changed: a quiet line under the text. */
+.lintje-zensical-page__content > .lintje-zensical-page__changed {
+  margin-top: var(--space-8);
+  color: var(--color-text-muted);
+  font: var(--text-small);
+}
+/* Below 768 px the bar folds into a menu where a lone pencil has no label; the line under the
+   text carries the edit link there. */
+@media screen and (max-width: 767.98px) {
+  lintje-shell > lintje-icon-button[slot='end'] { display: none; }
+}
+
 /* --- What Markdown writes beyond plain HTML ------------------------------------------------ */
 
 /* The anchor after a heading: there for whoever looks for it. */

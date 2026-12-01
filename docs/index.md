@@ -18,7 +18,7 @@ het thema, de huisstijl en de modus die je kiest.
 
 - De logobalk met het embleem van je organisatie, en een menubalk met de secties van je site.
 - Per sectie haar pagina's naast de tekst, en "Op deze pagina" met de koppen van de pagina.
-- Een kopband met het kruimelpad, de datum van de laatste wijziging en een knop om te bewerken.
+- Een kopband met het kruimelpad, een potlood in de menubalk om te bewerken, en de datum van de laatste wijziging onder de tekst.
 - Zoeken over de hele site, en een voet met je eigen links.
 
 !!! note "Licht en donker"

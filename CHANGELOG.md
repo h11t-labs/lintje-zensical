@@ -13,7 +13,8 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
 ### Gewijzigd
 
-- "Bewerk deze pagina" is een potlood in de kop, niet langer een link onder de titel.
+- "Bewerk deze pagina" is een potlood in de menubalk, en "Laatst gewijzigd op …" staat met de
+  bewerklink onder de tekst: de kop houdt alleen het kruimelpad, de titel en de beschrijving.
 - Het lint van de Rijksoverheid is alleen nog het favicon van het thema `rijksoverheid`; de andere
   thema's tonen zonder eigen `favicon` geen favicon.
 - De pagina "niet gevonden" staat in het kader van de site, met het menu, zoeken en de voet.
