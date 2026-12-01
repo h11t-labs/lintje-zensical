@@ -1,0 +1,325 @@
+/*
+ * The Lintje theme for Zensical. Lintje's elements draw the frame and Lintje's `prose.css` the
+ * text; this sheet places the page and adds what Markdown writes beyond plain HTML.
+ */
+
+body {
+  margin: 0;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font: var(--text-ui);
+}
+/* A link the host puts in an element's slot reads `--color-link`, which the element sets (the
+   page header's meta line turns it to the band's ink). */
+a {
+  color: var(--color-link);
+}
+
+/* --- The page: the section's pages, the text and "Op deze pagina" -------------------------- */
+
+/* Below 1024 px all three stand under each other, in the order Tab reaches them; below 768 px
+   each list is a button. From 1024 px the section's pages stand beside the text, from 1280 px
+   "Op deze pagina" too. A page without one of the lists closes its column. */
+.lintje-zensical-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'nav' 'toc' 'content';
+  align-items: start;
+  gap: var(--space-8) var(--space-10);
+}
+.lintje-zensical-page__nav { grid-area: nav; }
+.lintje-zensical-page__toc { grid-area: toc; }
+.lintje-zensical-page__content { grid-area: content; min-width: 0; }
+.lintje-zensical-page > [hidden] { display: none; }
+.lintje-zensical-page:has(> .lintje-zensical-page__nav[hidden]) { grid-template-areas: 'toc' 'content'; }
+.lintje-zensical-page:has(> .lintje-zensical-page__toc[hidden]) { grid-template-areas: 'nav' 'content'; }
+.lintje-zensical-page:has(> [hidden] + [hidden]) { grid-template-areas: 'content'; }
+
+@media screen and (min-width: 1024px) {
+  .lintje-zensical-page {
+    grid-template-columns: var(--w-nav) minmax(0, 1fr);
+    grid-template-areas: 'nav toc' 'nav content';
+  }
+  .lintje-zensical-page:has(> .lintje-zensical-page__toc[hidden]) { grid-template-areas: 'nav content'; }
+  .lintje-zensical-page:has(> .lintje-zensical-page__nav[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'toc' 'content';
+  }
+  .lintje-zensical-page:has(> [hidden] + [hidden]) { grid-template-areas: 'content'; }
+  .lintje-zensical-page__nav {
+    position: sticky;
+    top: calc(var(--h-sticky) + var(--space-6));
+  }
+}
+
+@media screen and (min-width: 1280px) {
+  .lintje-zensical-page {
+    grid-template-columns: var(--w-nav) minmax(0, 1fr) var(--w-nav);
+    grid-template-areas: 'nav content toc';
+  }
+  .lintje-zensical-page:has(> .lintje-zensical-page__nav[hidden]) {
+    grid-template-columns: minmax(0, 1fr) var(--w-nav);
+    grid-template-areas: 'content toc';
+  }
+  .lintje-zensical-page:has(> .lintje-zensical-page__toc[hidden]) {
+    grid-template-columns: var(--w-nav) minmax(0, 1fr);
+    grid-template-areas: 'nav content';
+  }
+  .lintje-zensical-page:has(> [hidden] + [hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'content';
+  }
+  .lintje-zensical-page__toc {
+    position: sticky;
+    top: calc(var(--h-sticky) + var(--space-6));
+  }
+}
+
+/* --- Before the script: the way around and the title -------------------------------------- */
+
+/* Plain links in the page's ink until the shell draws its own menu. */
+.lintje-zensical-fallback {
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--color-border-default);
+  font: var(--text-small);
+}
+.lintje-zensical-fallback__site {
+  font: var(--text-h2);
+  color: var(--color-text-primary);
+}
+.lintje-zensical-fallback ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+}
+.lintje-zensical-fallback [aria-current='page'] {
+  color: var(--color-text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+lintje-shell:defined > .lintje-zensical-fallback {
+  display: none;
+}
+
+/* The page header carries the title once it draws; until then Markdown's own h1 is the title. */
+html:has(lintje-page-header:defined) .lintje-zensical-page__content > h1:first-child {
+  display: none;
+}
+html:has(lintje-page-header:defined) .lintje-zensical-page__content > h1:first-child + * {
+  margin-top: 0;
+}
+
+/* Tabs written with `===` work without script too: the radio before each label chooses the
+   block; the script turns them into lintje-tabs. */
+.lintje-zensical-page__content .tabbed-set > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.lintje-zensical-page__content .tabbed-labels {
+  display: flex;
+  gap: var(--space-5);
+  border-bottom: 1px solid var(--color-border-default);
+}
+.lintje-zensical-page__content .tabbed-labels > label {
+  padding: var(--space-2) 0;
+  cursor: pointer;
+}
+.lintje-zensical-page__content .tabbed-set .tabbed-block {
+  display: none;
+  margin-top: var(--space-3);
+}
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(1):checked ~ .tabbed-content > .tabbed-block:nth-child(1),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(2):checked ~ .tabbed-content > .tabbed-block:nth-child(2),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(3):checked ~ .tabbed-content > .tabbed-block:nth-child(3),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(4):checked ~ .tabbed-content > .tabbed-block:nth-child(4),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(5):checked ~ .tabbed-content > .tabbed-block:nth-child(5),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(6):checked ~ .tabbed-content > .tabbed-block:nth-child(6) {
+  display: block;
+}
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(1):checked ~ .tabbed-labels > label:nth-child(1),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(2):checked ~ .tabbed-labels > label:nth-child(2),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(3):checked ~ .tabbed-labels > label:nth-child(3),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(4):checked ~ .tabbed-labels > label:nth-child(4),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(5):checked ~ .tabbed-labels > label:nth-child(5),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(6):checked ~ .tabbed-labels > label:nth-child(6) {
+  font-weight: 700;
+}
+.lintje-zensical-page__content .tabbed-set > input:focus-visible ~ .tabbed-labels {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* --- What Markdown writes beyond plain HTML ------------------------------------------------ */
+
+/* The anchor after a heading: there for whoever looks for it. */
+.lintje-zensical-page__content .headerlink {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  opacity: 0;
+}
+.lintje-zensical-page__content :is(h1, h2, h3, h4, h5, h6):hover .headerlink,
+.lintje-zensical-page__content .headerlink:focus-visible {
+  opacity: 1;
+}
+
+.lintje-zensical-page__content dt { font-weight: 700; }
+.lintje-zensical-page__content dd { margin: var(--space-1) 0 0 var(--space-5); }
+.lintje-zensical-page__content mark { background: var(--color-alert-warning-bg); color: inherit; }
+.lintje-zensical-page__content del { background: var(--color-error-bg); }
+.lintje-zensical-page__content ins { background: var(--color-success-bg); text-decoration: none; }
+.lintje-zensical-page__content abbr[title] { text-decoration: underline dotted; cursor: help; }
+.lintje-zensical-page__content .twemoji svg {
+  width: 1.125em;
+  height: 1.125em;
+  vertical-align: -0.2em;
+  fill: currentColor;
+}
+.lintje-zensical-page__content kbd {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-control);
+  background: var(--color-bg-surface);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+/* A code block: the title bar of a named file above prose's block, the copy button in its corner. */
+.lintje-zensical-page__content .highlight {
+  position: relative;
+}
+.lintje-zensical-page__content .highlight .filename {
+  display: block;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-bottom: 0;
+  background: var(--color-bg-subtle);
+  font: var(--text-small);
+  font-weight: 700;
+}
+.lintje-zensical-page__content .highlight > lintje-copy-button {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+}
+.lintje-zensical-page__content .highlight:has(.filename) > lintje-copy-button {
+  top: 0;
+}
+/* Syntax in text colours only, so every part reaches 4.5:1 in both modes. */
+.lintje-zensical-page__content .highlight :is(.k, .kd, .kn, .kr, .kt, .ow, .nt) { color: var(--color-link); }
+.lintje-zensical-page__content .highlight :is(.s, .s1, .s2, .sb, .sh, .sd, .se, .si, .sr) { color: var(--color-success-text); }
+.lintje-zensical-page__content .highlight :is(.m, .mi, .mf, .mh, .il, .kc, .bp, .no) { color: var(--color-accent-text); }
+.lintje-zensical-page__content .highlight :is(.nf, .fm, .nc, .nb, .na) { color: var(--color-text-primary); font-weight: 700; }
+.lintje-zensical-page__content .highlight :is(.c, .c1, .cm, .ch, .cs, .cp) { color: var(--color-text-muted); font-style: italic; }
+.lintje-zensical-page__content .highlight :is(.o, .p) { color: var(--color-text-secondary); }
+.lintje-zensical-page__content .highlight :is(.gd, .err) { color: var(--color-error-text); }
+.lintje-zensical-page__content .highlight .gi { color: var(--color-success-text); }
+.lintje-zensical-page__content .highlight .hll { background: var(--color-alert-warning-bg); }
+
+/* Footnotes: the small size under a line. */
+.lintje-zensical-page__content .footnote {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-default);
+  font: var(--text-small);
+}
+.lintje-zensical-page__content .footnote hr { display: none; }
+.lintje-zensical-page__content .footnote :is(ol, p) { font: inherit; }
+
+/* Task lists: the box, and no bullet. */
+.lintje-zensical-page__content .task-list-item { list-style: none; }
+.lintje-zensical-page__content .task-list-item input {
+  margin: 0 var(--space-2) 0 calc(-1 * var(--space-5));
+  accent-color: var(--color-action-primary);
+}
+
+/* Buttons from Markdown (`{ .md-button }`): Lintje's secondary and primary button. */
+.lintje-zensical-page__content .md-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--h-button);
+  margin: 0 var(--space-2) var(--space-2) 0;
+  padding: 0 var(--space-5);
+  box-sizing: border-box;
+  border: 2px solid var(--color-action-secondary-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-surface);
+  color: var(--color-accent-text);
+  font: var(--text-ui);
+  font-weight: 700;
+  text-decoration: none;
+}
+.lintje-zensical-page__content .md-button:hover {
+  background: var(--color-action-secondary-hover);
+  color: var(--color-accent-text);
+}
+.lintje-zensical-page__content .md-button--primary,
+.lintje-zensical-page__content .md-button--primary:hover {
+  border-color: var(--color-action-primary-border);
+  background: var(--color-action-primary);
+  color: var(--color-action-primary-text);
+}
+.lintje-zensical-page__content .md-button--primary:hover {
+  background: var(--color-action-primary-hover);
+}
+
+/* --- Admonitions: Lintje's announcement, with its icon per tone ----------------------------- */
+
+.lintje-zensical-page__content :is(.admonition, details) {
+  --lz-line: var(--color-info-line);
+  --lz-bg: var(--color-info-bg);
+  --lz-icon: url('../lintje/icons/functioneel-info.svg');
+  padding: var(--space-4) var(--space-5);
+  border-left: var(--tone-bar-width) solid var(--lz-line);
+  border-radius: var(--radius);
+  background: var(--lz-bg);
+}
+.lintje-zensical-page__content :is(.admonition, details) > * { margin-block: 0; }
+.lintje-zensical-page__content :is(.admonition, details) > * + * { margin-top: var(--space-2); }
+.lintje-zensical-page__content :is(.admonition-title, summary) {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  font-weight: 700;
+}
+.lintje-zensical-page__content :is(.admonition-title, summary)::before {
+  content: '';
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--lz-line);
+  mask: var(--lz-icon) center / contain no-repeat;
+}
+.lintje-zensical-page__content summary { cursor: pointer; list-style: none; }
+.lintje-zensical-page__content summary::-webkit-details-marker { display: none; }
+/* The text under the title stands on the title's word, not under the icon. */
+.lintje-zensical-page__content :is(.admonition, details) > :not(.admonition-title, summary) {
+  margin-left: calc(1.25rem + var(--space-3));
+}
+.lintje-zensical-page__content :is(.admonition, details):is(.success, .check, .done, .tip, .hint) {
+  --lz-line: var(--color-success-line);
+  --lz-bg: var(--color-success-bg);
+  --lz-icon: url('../lintje/icons/functioneel-cirkel-vinkje.svg');
+}
+.lintje-zensical-page__content :is(.admonition, details):is(.warning, .caution, .attention, .question, .help, .faq) {
+  --lz-line: var(--color-alert-warning-line);
+  --lz-bg: var(--color-alert-warning-bg);
+  --lz-icon: url('../lintje/icons/functioneel-waarschuwing.svg');
+}
+.lintje-zensical-page__content :is(.admonition, details):is(.danger, .error, .failure, .fail, .missing, .bug) {
+  --lz-line: var(--color-error-line);
+  --lz-bg: var(--color-error-bg);
+  --lz-icon: url('../lintje/icons/functioneel-foutmelding.svg');
+}
+
+/* --- Lintje elements in the content ------------------------------------------------------- */
+
+/* Markdown wraps a custom element in a paragraph; in a div it stays a block of its own. */
+.lintje-zensical-block:has(> lintje-button) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.lintje-zensical-page__content lintje-tabs {
+  display: block;
+}

@@ -1,0 +1,39 @@
+{#- The page for an address that does not exist: Lintje's error page, without the site's frame,
+    since its links are absolute from the site's root. -#}
+{%- set lintje = config.extra.lintje if config.extra.lintje is defined else {} -%}
+{#- Lintje's own defaults: the Rijksoverheid theme, the classic house style until 1.0. -#}
+{%- set lintje_theme = lintje.theme | default("rijksoverheid") -%}
+{%- set style_version = lintje.style_version | default("classic") -%}
+{#- The page answers for any address, so its links start at the site's root: Zensical's
+    `base_url` is the path of `site_url` (`/lintje-zensical` on GitHub Pages), or `/`. -#}
+{%- set root = base_url if base_url is defined and base_url != "/" else "" -%}
+<!doctype html>
+<html lang="{{ config.theme.language }}" data-theme="{{ lintje_theme }}" data-style-version="{{ style_version }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Pagina niet gevonden — {{ config.site_name }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ root }}/assets/lintje-zensical/favicon.svg">
+    <link rel="stylesheet" href="{{ root }}/assets/lintje/fonts.css">
+    <link rel="stylesheet" href="{{ root }}/assets/lintje/tokens.css">
+    <link rel="stylesheet" href="{{ root }}/assets/lintje-zensical/lintje-zensical.css">
+    <script>
+      (() => {
+        const setting = localStorage.getItem("lintje-zensical-mode") ?? "system"
+        const dark = setting === "dark" || (setting === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.dataset.mode = dark ? "dark" : "light"
+      })()
+    </script>
+    <script type="module">
+      import { setIconSource } from "{{ root }}/assets/lintje/core.js"
+      import "{{ root }}/assets/lintje/tag/error-page.js"
+      setIconSource({ base: "{{ root }}/assets/lintje/icons/" })
+      document.getElementById("error").links = [{ label: "Naar de startpagina", href: "{{ root }}/" }]
+    </script>
+  </head>
+  <body>
+    <lintje-error-page id="error" code="404" level="1"
+      heading="Deze pagina bestaat niet"
+      text="Misschien is de pagina verplaatst of is het adres niet goed overgenomen."></lintje-error-page>
+  </body>
+</html>

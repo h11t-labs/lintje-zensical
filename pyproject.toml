@@ -1,0 +1,48 @@
+[project]
+name = "lintje-zensical"
+version = "0.1.0"
+readme = "README.md"
+description = "Een Zensical-thema gebouwd met de elementen van Lintje, het design system van de Rijkshuisstijl"
+license = "EUPL-1.2"
+license-files = ["LICENSE", "src/lintje_zensical/theme/assets/lintje/LICENSE", "src/lintje_zensical/theme/assets/lintje/NOTICE.md"]
+authors = [{ name = "h11t-labs" }]
+keywords = ["zensical", "mkdocs", "theme", "rijkshuisstijl", "lintje", "design system"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: MkDocs",
+    "Intended Audience :: Developers",
+    "Natural Language :: Dutch",
+    "Topic :: Documentation",
+    "Topic :: Software Development :: Documentation",
+]
+requires-python = ">=3.11"
+# Zensical is before 1.0 and the theme reads its template fields; a minor release may move them.
+dependencies = [
+    "zensical>=0.1.4,<0.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/h11t-labs/lintje-zensical"
+Source = "https://github.com/h11t-labs/lintje-zensical"
+Changelog = "https://github.com/h11t-labs/lintje-zensical/blob/main/CHANGELOG.md"
+Lintje = "https://github.com/h11t-labs/lintje"
+
+# Zensical finds a theme the way MkDocs does: `[project.theme] name = "lintje"`.
+[project.entry-points."mkdocs.themes"]
+lintje = "lintje_zensical:theme"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "lintje_zensical"
+# The screenshots are for the README on GitHub and PyPI, not for a build.
+source-exclude = [".github"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "ty>=0.0.114",
+]

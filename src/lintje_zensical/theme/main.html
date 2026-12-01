@@ -1,0 +1,88 @@
+{#- A page of its own: Lintje draws the frame, Zensical writes the content. Nothing of the
+    built-in theme is loaded. -#}
+{%- set lintje = config.extra.lintje if config.extra.lintje is defined else {} -%}
+{#- Lintje's own defaults: the Rijksoverheid theme, the classic house style until 1.0. -#}
+{%- set lintje_theme = lintje.theme | default("rijksoverheid") -%}
+{%- set style_version = lintje.style_version | default("classic") -%}
+{%- set is_home = page.url == "" -%}
+{%- set description = page.meta.description if page.meta.description is defined else config.site_description -%}
+{#- Where a menu entry leads: a page, or the first page of a section. -#}
+{%- macro first_url(item) -%}
+  {%- if item.url is not none -%}{{ item.url }}{%- else -%}{{ first_url(item.children[0]) }}{%- endif -%}
+{%- endmacro -%}
+{%- macro fallback_items(items) -%}
+  {%- for item in items %}
+          <li><a href="{{ first_url(item) | url }}"{% if item.active and not item.children %} aria-current="page"{% endif %}>{{ item.title }}</a>
+          {%- if item.children and item.active %}<ul>{{ fallback_items(item.children) }}</ul>{% endif %}</li>
+  {%- endfor %}
+{%- endmacro -%}
+<!doctype html>
+<html lang="{{ config.theme.language }}" data-theme="{{ lintje_theme }}" data-style-version="{{ style_version }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    {%- if description %}
+    <meta name="description" content="{{ description }}">
+    {%- endif %}
+    <title>{% if page.title and not is_home %}{{ page.title }} — {% endif %}{{ config.site_name }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ 'assets/lintje-zensical/favicon.svg' | url }}">
+    <link rel="stylesheet" href="{{ 'assets/lintje/fonts.css' | url }}">
+    <link rel="stylesheet" href="{{ 'assets/lintje/tokens.css' | url }}">
+    <link rel="stylesheet" href="{{ 'assets/lintje/prose.css' | url }}">
+    <link rel="stylesheet" href="{{ 'assets/lintje-zensical/lintje-zensical.css' | url }}">
+    <script>
+      // The reader's mode before the first paint, so a dark page never flashes light.
+      (() => {
+        const setting = localStorage.getItem("lintje-zensical-mode") ?? "system"
+        const dark = setting === "dark" || (setting === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.dataset.mode = dark ? "dark" : "light"
+      })()
+    </script>
+    <script type="module" src="{{ 'assets/lintje-zensical/lintje-zensical.js' | url }}"></script>
+  </head>
+  <body>
+    <lintje-shell id="shell">
+      {#- The way around before the script has drawn the frame, or without script: the site's
+          sections and, under the reader's section, its pages. The shell takes over. -#}
+      <nav class="lintje-zensical-fallback" aria-label="Menu">
+        <a class="lintje-zensical-fallback__site" href="{{ nav.homepage.url | url }}">{{ config.site_name }}</a>
+        <ul>{{ fallback_items(nav.items) }}
+        </ul>
+      </nav>
+      <lintje-page-header slot="header" id="page-header">
+        <lintje-breadcrumbs slot="breadcrumbs" id="crumbs"></lintje-breadcrumbs>
+      </lintje-page-header>
+      <div class="lintje-zensical-page">
+        <lintje-sub-nav class="lintje-zensical-page__nav" id="section-nav"></lintje-sub-nav>
+        <lintje-sub-nav class="lintje-zensical-page__toc" id="toc" expanded label="Op deze pagina"></lintje-sub-nav>
+        <article class="lintje-zensical-page__content lintje-prose">
+          {{ page.content }}
+        </article>
+      </div>
+      <lintje-footer slot="footer" id="footer"></lintje-footer>
+    </lintje-shell>
+    <lintje-app-search id="search" label="Zoeken in {{ config.site_name }}"></lintje-app-search>
+    {#- What the host script composes the frame from. -#}
+    <script type="application/json" id="lintje-zensical-context">
+      {{ {
+        "base": base_url,
+        "siteName": config.site_name,
+        "siteDescription": config.site_description,
+        "repoUrl": config.repo_url,
+        "repoName": config.repo_name,
+        "copyright": config.copyright,
+        "lintje": lintje,
+        "lintjeTheme": lintje_theme,
+        "nav": nav.items,
+        "page": {
+          "title": page.title,
+          "url": page.url,
+          "meta": page.meta,
+          "toc": page.toc,
+          "isHomepage": is_home,
+          "editUrl": page.edit_url
+        }
+      } | tojson }}
+    </script>
+  </body>
+</html>

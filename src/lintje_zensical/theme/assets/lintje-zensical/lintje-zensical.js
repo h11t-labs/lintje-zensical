@@ -1,0 +1,336 @@
+// The host of the Lintje theme: it composes Lintje's frame from what Zensical knows about the
+// page. The elements draw; this file only hands them data and answers their events.
+// Only the tags of the frame, one file each, not the whole bundle (`lintje.js`): a quarter of it.
+import { setIconSource } from '../lintje/core.js'
+import '../lintje/tag/shell.js'
+import '../lintje/tag/page-header.js'
+import '../lintje/tag/breadcrumbs.js'
+import '../lintje/tag/sub-nav.js'
+import '../lintje/tag/footer.js'
+import '../lintje/tag/app-search.js'
+import '../lintje/tag/tabs.js'
+import '../lintje/tag/copy-button.js'
+
+setIconSource({ base: new URL('../lintje/icons/', import.meta.url).href })
+
+// A Lintje element written in the Markdown loads only on a page that has one.
+const used = new Set(
+  [...document.querySelectorAll('.lintje-zensical-page__content *')]
+    .map((node) => node.localName)
+    .filter((name) => name.startsWith('lintje-') && !customElements.get(name)),
+)
+for (const name of used) {
+  import(`../lintje/tag/${name.slice('lintje-'.length)}.js`).catch(() =>
+    console.warn(`lintje-zensical: no tag ${name} in Lintje`),
+  )
+}
+
+const context = JSON.parse(document.getElementById('lintje-zensical-context').textContent)
+const { page, lintje } = context
+const root = document.documentElement
+
+/** A URL from Zensical (relative to the site's root) as a link from this page. */
+const link = (url) => `${context.base}/${url ?? ''}`.replace(/\/\.\//g, '/')
+
+/* Mode: the reader's setting, kept in the browser ------------------------------------------ */
+
+const MODE_KEY = 'lintje-zensical-mode'
+const MENU_KEY = 'lintje-zensical-menu'
+const modeSetting = () => localStorage.getItem(MODE_KEY) ?? 'system'
+const applyMode = () => {
+  const setting = modeSetting()
+  const dark = setting === 'dark' || (setting === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+  root.dataset.mode = dark ? 'dark' : 'light'
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyMode)
+
+/* The shell: the site's pages as its menu -------------------------------------------------- */
+
+/** A page and every page below it, flat: the shell's groups hold one level. */
+const isSection = (item) => Boolean(item.children?.length)
+const pagesOf = (item) => (isSection(item) ? item.children.flatMap(pagesOf) : [item])
+/** Where a section leads: its index page, else its first page. */
+const firstPage = (item) => (isSection(item) ? pagesOf(item)[0] : item)
+// The narrow menu shows only icons: a page names its own with `icon` in its front matter.
+const iconOf = (item) =>
+  firstPage(item).meta?.icon ?? (item.is_index ? 'functioneel-home' : 'op-kantoor-document-met-lijnen')
+// The bar holds the top level; a section opens its first page and lights up for every page in it.
+const navigation = context.nav.map((item) => ({
+  label: item.title,
+  href: link(firstPage(item).url),
+  active: item.active,
+  icon: iconOf(item),
+}))
+
+/** The sections from the top down to the page: Zensical marks each one on the path `active`. */
+const path = []
+for (let level = context.nav; level; ) {
+  const section = level.find((item) => item.active && isSection(item))
+  if (!section) break
+  path.push(section)
+  level = section.children
+}
+
+// The emblem is the theme's, named after it; a site may name another.
+const ORGANISATIONS = {
+  rijksoverheid: 'Rijksoverheid',
+  marechaussee: 'Koninklijke Marechaussee',
+  landmacht: 'Koninklijke Landmacht',
+  marine: 'Koninklijke Marine',
+  luchtmacht: 'Koninklijke Luchtmacht',
+  defensie: 'Ministerie van Defensie',
+}
+const emblem = {
+  name: lintje.emblem ?? `embleem-${context.lintjeTheme}`,
+  label: lintje.organisation ?? ORGANISATIONS[context.lintjeTheme] ?? '',
+  byline: lintje.byline,
+}
+
+const shell = document.getElementById('shell')
+const drawShell = () => {
+  shell.data = {
+    name: context.siteName,
+    emblem,
+    home: link(''),
+    layout: lintje.layout ?? 'top',
+    menu: localStorage.getItem(MENU_KEY) ?? 'pinned',
+    navigation,
+    pageName: page.title,
+    search: true,
+    view: { mode: modeSetting() },
+  }
+}
+drawShell()
+shell.addEventListener('lintje-view-change', (event) => {
+  const change = event.detail
+  if (change.mode) localStorage.setItem(MODE_KEY, change.mode)
+  if (change.menu) localStorage.setItem(MENU_KEY, change.menu)
+  applyMode()
+  drawShell()
+})
+
+/* The page's head: its title, its description and the trail above it ---------------------- */
+
+// The page's h1 is its title; the menu may give it a shorter name.
+const h1 = page.toc.length === 1 && page.toc[0].level === 1 ? page.toc[0] : null
+document.getElementById('page-header').data = {
+  title: h1?.title ?? page.title,
+  description: page.meta?.description,
+}
+
+// The facts under the title: when the page last changed (Zensical's git-revision-date-localized
+// plugin) and where to change it (`edit_uri`). The header's meta line draws links in its own ink.
+const facts = []
+const changed = page.meta?.git_revision_date_localized_raw_date
+if (changed) {
+  const time = document.createElement('time')
+  time.dateTime = page.meta.git_revision_date_localized_raw_iso_date ?? ''
+  time.textContent = changed
+  facts.push(['Laatst gewijzigd op ', time])
+}
+if (page.editUrl) {
+  const edit = document.createElement('a')
+  edit.href = page.editUrl
+  edit.textContent = 'Bewerk deze pagina'
+  facts.push([edit])
+}
+if (facts.length) {
+  const line = document.createElement('p')
+  line.slot = 'meta'
+  facts.forEach((parts, index) => line.append(...(index ? [' · '] : []), ...parts))
+  document.getElementById('page-header').append(line)
+}
+
+const crumbs = document.getElementById('crumbs')
+const home = context.nav[0]
+if (page.isHomepage || !home) {
+  crumbs.hidden = true
+} else {
+  crumbs.items = [
+    { label: home.title, href: link(home.url) },
+    // A section has no page of its own: its link opens its first page, as in the bar.
+    ...path.map((section) => ({ label: section.title, href: link(firstPage(section).url) })),
+    { label: page.title },
+  ]
+}
+
+/* The section's pages, beside the text ----------------------------------------------------- */
+
+// Loose pages stand in a group without a heading, a subsection in a group under its name; a
+// section deeper than that is a level that opens on the reader's path.
+const toSectionItem = (item) => ({
+  label: item.title,
+  href: link(firstPage(item).url),
+  active: !isSection(item) && item.active,
+  items: isSection(item) ? item.children.map(toSectionItem) : undefined,
+})
+const sectionNav = document.getElementById('section-nav')
+const currentSection = path[0]
+if (currentSection) {
+  const groups = []
+  for (const item of currentSection.children) {
+    if (isSection(item)) groups.push({ label: item.title, items: item.children.map(toSectionItem) })
+    else if (groups.length && groups.at(-1).label === undefined) groups.at(-1).items.push(toSectionItem(item))
+    else groups.push({ items: [toSectionItem(item)] })
+  }
+  sectionNav.label = currentSection.title
+  sectionNav.groups = groups
+} else {
+  sectionNav.hidden = true
+}
+
+/* "Op deze pagina": the page's headings under its title ------------------------------------ */
+
+const toc = document.getElementById('toc')
+const toItem = (entry) => ({
+  label: entry.title,
+  href: entry.url,
+  items: entry.children?.length ? entry.children.map(toItem) : undefined,
+})
+// The h1 is the page header's title; the list starts at the sections under it.
+const headings = h1 ? h1.children : page.toc
+if (headings.length) {
+  toc.groups = [{ label: 'Op deze pagina', items: headings.map(toItem) }]
+  followHeadings(headings)
+} else {
+  toc.hidden = true
+}
+
+/** Marks the section being read: the last heading that has passed the top of the window. */
+function followHeadings(entries) {
+  const flat = (list) => list.flatMap((entry) => [entry, ...flat(entry.children ?? [])])
+  const ids = flat(entries).map((entry) => entry.id)
+  const mark = () => {
+    const passed = ids.filter((id) => document.getElementById(id)?.getBoundingClientRect().top < innerHeight / 3)
+    const current = passed.at(-1) ?? ids[0]
+    const withActive = (entry) => ({
+      ...toItem(entry),
+      active: entry.id === current,
+      items: entry.children?.length ? entry.children.map(withActive) : undefined,
+    })
+    toc.groups = [{ label: 'Op deze pagina', items: entries.map(withActive) }]
+  }
+  addEventListener('scroll', mark, { passive: true, capture: true })
+  addEventListener('resize', mark)
+  // The headings have their place once the frame has drawn and the font has loaded.
+  Promise.all([shell.updateComplete, document.fonts.ready]).then(() => requestAnimationFrame(mark))
+}
+
+/* The foot --------------------------------------------------------------------------------- */
+
+// The repository stands with the links every page carries; the copyright is the foot's note.
+const repository = context.repoUrl
+  ? [{ label: `Broncode op ${context.repoName ?? 'git'}`, href: context.repoUrl }]
+  : []
+document.getElementById('footer').data = {
+  tagline: context.siteDescription,
+  links: [...(lintje.footer_links ?? []), ...repository],
+  note: context.copyright ?? 'Gemaakt met Zensical en Lintje',
+}
+
+/* Search: Zensical's index, answered here ------------------------------------------------- */
+
+const search = document.getElementById('search')
+let index = null
+const loadIndex = async () => {
+  if (index) return index
+  const response = await fetch(link('search.json'))
+  const { items } = await response.json()
+  const plain = (html) => new DOMParser().parseFromString(html, 'text/html').body.textContent ?? ''
+  index = items.map((item) => {
+    const body = plain(item.text).replace(/\s+/g, ' ').trim()
+    return { ...item, body, haystack: `${item.title} ${body}`.toLocaleLowerCase('nl') }
+  })
+  return index
+}
+
+/** The words around the first place the term stands in the text, cut at whole words. */
+const snippet = (body, wanted) => {
+  const at = body.toLocaleLowerCase('nl').indexOf(wanted)
+  if (at < 0) return body.length > 160 ? `${body.slice(0, body.lastIndexOf(' ', 160))} …` : body || undefined
+  const start = at > 60 ? body.indexOf(' ', at - 60) + 1 : 0
+  const end = body.length > at + 120 ? body.lastIndexOf(' ', at + 120) : body.length
+  return `${start ? '… ' : ''}${body.slice(start, end)}${end < body.length ? ' …' : ''}`
+}
+
+/** Without a term the site's pages; with one the pages and sections that hold it, titles first. */
+const answer = async (term) => {
+  const wanted = term.trim().toLocaleLowerCase('nl')
+  if (!wanted) {
+    return [{ label: 'Pagina’s', items: context.nav.flatMap(pagesOf).map((item) => ({ id: item.url, label: item.title, href: link(item.url) })) }]
+  }
+  const found = (await loadIndex()).filter((item) => item.haystack.includes(wanted))
+  const inTitle = found.filter((item) => item.title.toLocaleLowerCase('nl').includes(wanted))
+  const rest = found.filter((item) => !inTitle.includes(item))
+  return [
+    {
+      label: 'Resultaten',
+      items: [...inTitle, ...rest].slice(0, 20).map((item) => ({
+        id: item.location,
+        label: item.title,
+        description: snippet(item.body, wanted),
+        meta: item.path.join(' › '),
+        href: link(item.location),
+      })),
+    },
+  ]
+}
+
+const openSearch = async () => {
+  if (search.open) return
+  search.query = ''
+  search.groups = await answer('')
+  search.open = true
+}
+shell.addEventListener('lintje-search-open', openSearch)
+document.addEventListener('lintje-open', (event) => {
+  if (event.target === search) openSearch()
+})
+search.addEventListener('lintje-search', async (event) => {
+  search.loading = true
+  search.groups = await answer(event.detail.query)
+  search.loading = false
+})
+search.addEventListener('lintje-close', () => (search.open = false))
+
+/* The content: Lintje's own controls where Markdown writes its own -------------------------- */
+
+const content = document.querySelector('.lintje-zensical-page__content')
+
+// A block that scrolls sideways gets a Tab stop, as lintje-prose gives it (WCAG 2.1.1).
+for (const block of content.querySelectorAll('pre')) {
+  block.tabIndex = 0
+  block.setAttribute('role', 'region')
+  block.setAttribute('aria-label', 'Codeblok')
+}
+
+// A code block gets Lintje's copy button in its corner.
+for (const [n, block] of content.querySelectorAll('.highlight').entries()) {
+  const code = block.querySelector('pre > code')
+  if (!code) continue
+  code.id ||= `lintje-zensical-code-${n}`
+  const button = document.createElement('lintje-copy-button')
+  button.target = code.id
+  button.iconOnly = true
+  button.variant = 'flat'
+  button.size = 'compact'
+  button.description = 'code'
+  block.append(button)
+}
+
+// Tabs written with `===` become lintje-tabs, with each block slotted under its tab.
+for (const set of content.querySelectorAll('.tabbed-set')) {
+  const labels = [...set.querySelectorAll(':scope > .tabbed-labels > label')]
+  const blocks = [...set.querySelectorAll(':scope > .tabbed-content > .tabbed-block')]
+  const checked = [...set.querySelectorAll(':scope > input')].findIndex((input) => input.checked)
+  const tabs = document.createElement('lintje-tabs')
+  tabs.label = 'Varianten'
+  tabs.tabs = labels.map((label, index) => ({ value: `tab-${index}`, label: label.textContent.trim() }))
+  tabs.value = `tab-${Math.max(checked, 0)}`
+  for (const [index, block] of blocks.entries()) {
+    block.slot = `tab-${index}`
+    tabs.append(block)
+  }
+  tabs.addEventListener('lintje-tab-change', (event) => (tabs.value = event.detail.value))
+  set.replaceWith(tabs)
+}

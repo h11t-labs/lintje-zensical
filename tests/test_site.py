@@ -1,0 +1,178 @@
+"""Builds the example site in this repo with the theme and checks what lands in it."""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+LINTJE = ROOT / "src" / "lintje_zensical" / "theme" / "assets" / "lintje"
+DOCS = sorted((ROOT / "docs").rglob("*.md"))
+
+
+def page_path(site: Path, doc: Path) -> Path:
+    relative = doc.relative_to(ROOT / "docs").with_suffix("")
+    if relative.name == "index":
+        return site / relative.parent / "index.html"
+    return site / relative / "index.html"
+
+
+def context_of(html: str) -> dict:
+    match = re.search(
+        r'<script type="application/json" id="lintje-zensical-context">(.*?)</script>',
+        html,
+        re.DOTALL,
+    )
+    assert match, "the page has no context for the script"
+    return json.loads(match.group(1))
+
+
+def need_lintje() -> None:
+    """Skips without Lintje's files, except in CI, where their absence is the failure."""
+    if (LINTJE / "VERSION").exists():
+        return
+    message = "no Lintje build in the theme; run scripts/sync-lintje.sh first"
+    if os.environ.get("CI"):
+        pytest.fail(message)
+    pytest.skip(message)
+
+
+def build(work: Path) -> Path:
+    """Builds the site in `work` strictly and returns its output folder."""
+    zensical = Path(sys.executable).parent / "zensical"
+    result = subprocess.run(
+        [str(zensical), "build", "--strict", "--clean"],
+        cwd=work,
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    return work / "site"
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    need_lintje()
+    work = tmp_path_factory.mktemp("example")
+    shutil.copytree(ROOT / "docs", work / "docs")
+    shutil.copy(ROOT / "zensical.toml", work / "zensical.toml")
+    # The revision-date plugin reads git, so the copy gets a history of its own.
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "test",
+        "GIT_AUTHOR_EMAIL": "test@example.org",
+        "GIT_COMMITTER_NAME": "test",
+        "GIT_COMMITTER_EMAIL": "test@example.org",
+    }
+    for command in (["init", "-q"], ["add", "."], ["commit", "-q", "-m", "docs"]):
+        subprocess.run(["git", *command], cwd=work, env=env, check=True)
+    return build(work)
+
+
+@pytest.mark.parametrize(
+    "doc", DOCS, ids=lambda doc: str(doc.relative_to(ROOT / "docs"))
+)
+def test_every_page_has_the_frame_and_its_context(site: Path, doc: Path) -> None:
+    html = page_path(site, doc).read_text()
+    assert "<lintje-shell" in html
+    context = context_of(html)
+    assert context["nav"], "the menu is empty"
+    assert context["page"]["title"]
+    assert context["page"]["meta"].get("git_revision_date_localized_raw_date")
+    edit = context["page"]["editUrl"]
+    assert edit.endswith(f"edit/main/docs/{doc.relative_to(ROOT / 'docs').as_posix()}")
+
+
+@pytest.mark.parametrize(
+    "doc", DOCS, ids=lambda doc: str(doc.relative_to(ROOT / "docs"))
+)
+def test_fallback_menu_marks_one_current_page(site: Path, doc: Path) -> None:
+    html = page_path(site, doc).read_text()
+    fallback = re.search(
+        r'<nav class="lintje-zensical-fallback".*?</nav>', html, re.DOTALL
+    )
+    assert fallback, "the page has no menu for before the script"
+    assert fallback.group(0).count('aria-current="page"') == 1
+
+
+def test_no_python_files_in_the_site(site: Path) -> None:
+    strays = [
+        p
+        for p in site.rglob("*")
+        if p.suffix in {".py", ".pyc"} or p.name == "__pycache__"
+    ]
+    assert not strays
+
+
+def test_script_imports_exist(site: Path) -> None:
+    script = site / "assets" / "lintje-zensical" / "lintje-zensical.js"
+    imports = re.findall(
+        r"^import (?:.* from )?'(\.[^']+)'", script.read_text(), re.MULTILINE
+    )
+    assert imports
+    for path in imports:
+        assert (script.parent / path).resolve().is_file(), path
+
+
+def test_every_lintje_tag_in_the_content_has_a_file(site: Path) -> None:
+    tags = {
+        name
+        for page in site.rglob("*.html")
+        for name in re.findall(r"<lintje-([a-z-]+)", page.read_text())
+    }
+    missing = [
+        name
+        for name in tags
+        if not (site / "assets" / "lintje" / "tag" / f"{name}.js").is_file()
+    ]
+    assert not missing
+
+
+def test_not_found_page_loads_its_files(site: Path) -> None:
+    # The example lives in a folder on GitHub Pages; the page's links start there.
+    html = (site / "404.html").read_text()
+    paths = re.findall(
+        r"""['"]/lintje-zensical/(assets/[^'"]+\.(?:js|css))['"]""", html
+    )
+    assert paths
+    assert 'href: "/lintje-zensical/"' in html
+    for path in paths:
+        assert (site / path).is_file(), path
+
+
+def test_search_index_covers_every_page(site: Path) -> None:
+    index = json.loads((site / "search.json").read_text())
+    locations = {item["location"].split("#")[0] for item in index["items"]}
+    for doc in DOCS:
+        url = page_path(site, doc).parent.relative_to(site).as_posix()
+        assert ("" if url == "." else f"{url}/") in locations
+
+
+def test_page_description_reaches_head_and_context(site: Path) -> None:
+    html = (site / "aan-de-slag" / "installeren" / "index.html").read_text()
+    text = "Het pakket toevoegen aan een Zensical-site."
+    assert f'<meta name="description" content="{text}">' in html
+    assert context_of(html)["page"]["meta"]["description"] == text
+
+
+def test_a_site_without_settings_gets_lintjes_defaults(tmp_path: Path) -> None:
+    need_lintje()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "index.md").write_text(
+        "# Welkom\n\nEen site zonder instellingen.\n"
+    )
+    (tmp_path / "zensical.toml").write_text(
+        '[project]\nsite_name = "Kaal"\n\n[project.theme]\nname = "lintje"\nlanguage = "nl"\n'
+    )
+    site = build(tmp_path)
+    html = (site / "index.html").read_text()
+    assert 'data-theme="rijksoverheid" data-style-version="classic"' in html
+    assert context_of(html)["lintjeTheme"] == "rijksoverheid"
+    # Without `site_url` the page for a missing address starts at the domain's root.
+    assert 'from "/assets/lintje/core.js"' in (site / "404.html").read_text()

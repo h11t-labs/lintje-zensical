@@ -1,0 +1,7 @@
+site/
+.venv/
+.cache/
+dist/
+src/lintje_zensical/theme/assets/lintje/
+__pycache__/
+screenshots/

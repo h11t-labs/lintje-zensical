@@ -1,0 +1,65 @@
+---
+description: Thema, huisstijl, embleem en de links in de voet.
+---
+
+# Instellen
+
+Alles wat het thema van jouw site moet weten, staat onder `[project.extra.lintje]`. Elke
+instelling is optioneel.
+
+```toml
+[project.extra.lintje]
+theme = "marine"
+style_version = "new"
+layout = "top"
+footer_links = [
+  { label = "Toegankelijkheid", href = "https://example.org/toegankelijkheid" },
+]
+```
+
+| Instelling | Standaard | Wat het doet |
+| --- | --- | --- |
+| `theme` | `rijksoverheid` | Het thema van Lintje: de kleuren, en het embleem met de naam van de organisatie |
+| `style_version` | `classic` | De huisstijl: `classic` of `new` |
+| `layout` | `top` | Het menu boven de pagina (`top`) of ernaast (`side`) |
+| `footer_links` | geen | De vaste links onderaan elke pagina |
+| `organisation` | die van het thema | Een andere naam bij het embleem, zoals die van een ministerie |
+| `byline` | geen | Een tweede regel onder die naam |
+| `emblem` | dat van het thema | Een ander embleem, als bestandsnaam uit de iconen van Lintje |
+
+## Het embleem
+
+Het embleem hoort bij het thema: `theme = "marine"` geeft het embleem en de naam van de
+Koninklijke Marine. De thema's zijn `rijksoverheid`, `marechaussee`, `landmacht`, `marine`,
+`luchtmacht` en `defensie`.
+
+!!! warning "Alleen voor de Rijksoverheid"
+
+    Het beeldmerk en de huisstijl van de Rijksoverheid zijn voor organisaties van de
+    Rijksoverheid. Het thema is daarom alleen voor hun sites.
+
+## Wat Zensical al weet
+
+Een paar gewone instellingen van Zensical komen ook in beeld:
+
+- `site_description` staat bovenin de voet.
+- `repo_url` staat als link naar de broncode in de voet.
+- `edit_uri` geeft elke pagina een link "Bewerk deze pagina" onder de titel. Bij GitHub zet
+  Zensical `edit/master/docs` als je niets opgeeft, dus noem je branch: `edit_uri = "edit/main/docs/"`.
+- `copyright` staat rechtsonder in de voet.
+- Met de plug-in `git-revision-date-localized` staat "Laatst gewijzigd op …" onder de titel.
+
+## Per pagina
+
+In de front matter van een pagina:
+
+- `description` staat als regel onder de titel, en in de `<meta name="description">` van de pagina.
+- `icon` is het icoon van de pagina in het smalle zijmenu, als bestandsnaam uit de iconen van
+  Lintje (`functioneel-home`).
+
+Bij zoeken staat onder elke pagina een stukje tekst waarin de term voorkomt.
+
+## Het menu
+
+Het bovenste niveau van `nav` staat in de menubalk. Een sectie daarin opent zijn eerste pagina,
+en de pagina's van de sectie staan dan links naast de tekst, tot drie niveaus diep.

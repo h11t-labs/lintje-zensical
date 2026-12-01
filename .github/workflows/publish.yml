@@ -1,0 +1,52 @@
+name: publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v6
+      - name: The tag names the version in pyproject.toml
+        run: |
+          version="$(uv version --short)"
+          [ "${GITHUB_REF_NAME}" = "v${version}" ] || { echo "Tag ${GITHUB_REF_NAME} is not v${version}" >&2; exit 1; }
+      - name: Lintje from npm
+        run: scripts/sync-lintje.sh
+      - run: uv sync --locked
+      - run: uv run pytest
+      # GitHub shows the README's screenshots by relative path; PyPI needs the full address.
+      - name: README for PyPI
+        run: sed -i -E 's#(\]\(|src=")\.github/#\1https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/.github/#g' README.md
+      - run: uv build
+      - name: The wheel carries Lintje's files
+        run: unzip -l dist/*.whl | grep -q 'lintje_zensical/theme/assets/lintje/VERSION'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    # PyPI trusts this workflow and environment: no token is stored in the repository.
+    environment:
+      name: pypi
+      url: https://pypi.org/p/lintje-zensical
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
