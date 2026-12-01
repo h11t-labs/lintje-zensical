@@ -100,8 +100,8 @@ lintje-shell:defined > .lintje-zensical-fallback {
   display: none;
 }
 
-/* The page waits a moment for the frame rather than show this way around for an instant; without
-   script it appears after that moment. */
+/* The page waits a moment for the frame rather than show this way around for an instant; on a
+   slow line it appears after that moment, and without script at once (a `noscript` rule). */
 lintje-shell:not(:defined) {
   visibility: hidden;
   animation: lintje-zensical-reveal 0s 1.5s forwards;

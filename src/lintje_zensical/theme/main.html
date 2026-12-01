@@ -36,6 +36,8 @@
     <link rel="stylesheet" href="{{ 'assets/lintje/tokens.css' | url }}">
     <link rel="stylesheet" href="{{ 'assets/lintje/prose.css' | url }}">
     <link rel="stylesheet" href="{{ 'assets/lintje-zensical/lintje-zensical.css' | url }}">
+    {#- Without script the frame never comes: the page shows at once instead of after the wait. -#}
+    <noscript><style>lintje-shell:not(:defined) { visibility: visible; animation: none; }</style></noscript>
     <script>
       // The reader's mode before the first paint, so a dark page never flashes light.
       (() => {
@@ -46,7 +48,7 @@
     </script>
     <script type="module" src="{{ 'assets/lintje-zensical/lintje-zensical.js' | url }}"></script>
     {#- The frame's modules at once, not one level of imports after the other. -#}
-    {%- for module in ["core", "tag/shell", "tag/page-header", "tag/hero", "tag/icon-button","tag/breadcrumbs", "tag/sub-nav", "tag/footer", "tag/app-search", "tag/tabs", "tag/copy-button"] %}
+    {%- for module in ["core", "tag/shell", "tag/page-header", "tag/hero", "tag/icon-button", "tag/breadcrumbs", "tag/sub-nav", "tag/footer", "tag/app-search", "tag/tabs", "tag/copy-button"] %}
     <link rel="modulepreload" href="{{ ('assets/lintje/' ~ module ~ '.js') | url }}">
     {%- endfor %}
   </head>

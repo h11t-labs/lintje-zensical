@@ -122,7 +122,7 @@ const hero = document.getElementById('hero')
 if (hero) {
   const { action, href } = page.meta?.hero ?? {}
   Object.assign(hero, { heading: title, description: page.meta?.description ?? context.siteDescription })
-  if (action && href) Object.assign(hero, { action, href: /^[a-z]+:|^\//i.test(href) ? href : link(href) })
+  if (action && href) Object.assign(hero, { action, href: /^([a-z]+:|[/#?])/i.test(href) ? href : link(href) })
 }
 
 const pageHeader = document.getElementById('page-header')
