@@ -1,7 +1,8 @@
 # Publishes a release when a version tag (v0.2.0) is pushed: the package goes to PyPI, and a GitHub
 # release carries it with the changelog section of that version as its notes. The tag must equal
 # the version in pyproject.toml and have its section in CHANGELOG.md, and the release passes
-# ci.yml first. PyPI trusts this workflow (publish.yml) and its environment: no token is stored.
+# ci.yml first. Last, Pages publishes the documentation of that tag. PyPI trusts this workflow
+# (publish.yml) and its environment: no token is stored.
 name: Release
 
 on:
@@ -19,11 +20,11 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-      - uses: astral-sh/setup-uv@v6
+          node-version: 24
+      - uses: astral-sh/setup-uv@v10.4.1
       - name: The tag is the version
         run: test "v$(uv version --short)" = "$GITHUB_REF_NAME"
       - name: The changelog has this version
@@ -36,7 +37,7 @@ jobs:
       - run: uv build
       - name: The wheel carries Lintje's files
         run: unzip -l dist/*.whl | grep -q 'lintje_zensical/theme/assets/lintje/VERSION'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release
           path: |
@@ -52,7 +53,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: release
       - uses: pypa/gh-action-pypi-publish@release/v1
@@ -63,10 +64,23 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: release
       - name: The GitHub release
         run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file release-notes.md dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  pages:
+    needs: github
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      # Pages deploys from main, the only ref its environment allows, and builds the tag from here.
+      - name: The documentation of this version
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main --raw-field "ref=$GITHUB_REF_NAME"
         env:
           GH_TOKEN: ${{ github.token }}
