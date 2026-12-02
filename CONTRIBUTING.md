@@ -25,9 +25,11 @@ Deze repo is zelf de voorbeeldsite: `docs/` en `zensical.toml` gebruiken het the
 uv run zensical serve
 ```
 
-Na elke release zet de workflow Pages deze site op
-[GitHub Pages](https://h11t-labs.github.io/lintje-zensical/), vanaf de vrijgegeven commit: de site
-toont dus altijd een uitgebrachte versie. Met "Run workflow" bij Pages zet je `main` er met de hand op.
+Na elke release start Release de workflow Pages, die deze site op
+[GitHub Pages](https://h11t-labs.github.io/lintje-zensical/) zet, gebouwd vanaf de tag van die
+versie: de site toont dus altijd een uitgebrachte versie. Die bouw draait op `main`, want de
+omgeving `github-pages` laat geen andere ref toe. Met "Run workflow" bij Pages zet je een branch
+naar keuze er met de hand op; laat je het veld `ref` leeg, dan is dat de branch die je koos.
 
 ## Testen
 
@@ -64,8 +66,8 @@ git push origin v0.2.0
 De tag start de workflow Release (`publish.yml`). Die draait eerst `ci.yml` en controleert dat de
 tag de versie in `pyproject.toml` is en dat de CHANGELOG haar sectie heeft. Daarna haalt hij Lintje
 in de versie van `LINTJE_VERSION`, bouwt het pakket, zet het op PyPI en maakt de GitHub-release,
-met de sectie uit de CHANGELOG als notities. Is Release geslaagd, dan zet Pages de documentatie
-van die versie online.
+met de sectie uit de CHANGELOG als notities. Tot slot start hij de workflow Pages, die de
+documentatie van die tag bouwt en online zet.
 
 ## Wat waar staat
 

@@ -1,13 +1,16 @@
-# Publishes the documentation in docs/, built with the theme itself, on GitHub Pages once
-# publish.yml has released a version, so the site shows a released version; "Run workflow"
-# publishes main by hand.
+# Publishes the documentation in docs/, built with the theme itself, on GitHub Pages. Release
+# (publish.yml) starts it once a version has shipped and hands it the tag to build, so the site
+# shows a released version. That run stays on main because the "github-pages" environment lets no
+# other ref deploy. "Run workflow" publishes the branch you pick by hand.
 name: Pages
 
 on:
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: The commit or tag to build; empty builds the branch you picked.
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -18,24 +21,23 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
-          # After a release: the released commit, not the default branch.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # A release builds its tag, not the tip of main.
+          ref: ${{ inputs.ref || github.sha }}
           # The revision-date plugin reads each page's last change from the history.
           fetch-depth: 0
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-      - uses: astral-sh/setup-uv@v6
+          node-version: 24
+      - uses: astral-sh/setup-uv@v10.4.1
       - name: Lintje from npm
         run: scripts/sync-lintje.sh
       - run: uv sync --locked
       - run: uv run zensical build --strict
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/
 
@@ -50,4 +52,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
