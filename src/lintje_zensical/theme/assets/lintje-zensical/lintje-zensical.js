@@ -135,7 +135,7 @@ if (page.editUrl) {
   edit.icon = 'functioneel-bewerken'
   edit.label = 'Bewerk deze pagina'
   edit.variant = 'flat'
-  edit.addEventListener('click', () => location.assign(page.editUrl))
+  edit.href = page.editUrl
   shell.append(edit)
 }
 

@@ -13,20 +13,22 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
 ### Gewijzigd
 
-- "Bewerk deze pagina" is een potlood in de menubalk, en "Laatst gewijzigd op …" staat met de
-  bewerklink onder de tekst: de kop houdt alleen het kruimelpad, de titel en de beschrijving.
+- "Bewerk deze pagina" is een potlood in de menubalk, een link in de vorm van zoeken ernaast, en
+  "Laatst gewijzigd op …" staat met de bewerklink onder de tekst: de kop houdt alleen het kruimelpad, de titel en de beschrijving.
 - Het lint van de Rijksoverheid is alleen nog het favicon van het thema `rijksoverheid`; de andere
   thema's tonen zonder eigen `favicon` geen favicon.
 - De pagina "niet gevonden" staat in het kader van de site, met het menu, zoeken en de voet.
 - Bij laden of herladen toont de pagina geen kale lijst van links meer voor het kader er is: de
   bestanden van Lintje laden tegelijk, en de pagina wacht even op het kader.
-- Het thema gebruikt Lintje 0.18.1.
+- Het thema gebruikt Lintje 0.19.0.
 
 ### Opgelost
 
 - Een tabel die breder is dan de kolom, scrolt in haar eigen vlak, met een Tab-stop "Tabel". De
   pagina blijft zo breed als het scherm; op een telefoon schoof ze eerst zijwaarts. Een codeblok
   met regelnummers scrolt zo ook, als één Tab-stop "Codeblok".
+- Een citaat en een codeblok krijgen de ruimte tussen blokken; ze stonden tegen het blok erboven
+  aan.
 
 ## [0.1.0] - 2026-12-01
 
