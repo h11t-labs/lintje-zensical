@@ -1,6 +1,6 @@
 [project]
 name = "lintje-zensical"
-version = "0.1.0"
+version = "0.2.0"
 readme = "README.md"
 description = "Een Zensical-thema gebouwd met de elementen van Lintje, het design system van de Rijkshuisstijl"
 license = "EUPL-1.2"
