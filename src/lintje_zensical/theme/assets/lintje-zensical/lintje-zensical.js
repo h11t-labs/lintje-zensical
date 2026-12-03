@@ -140,25 +140,34 @@ if (page.editUrl) {
 }
 
 // Under the text: when the page last changed (Zensical's git-revision-date-localized plugin), and
-// the edit link once more, for the narrow screen where the bar has no room for the pencil.
+// the edit link once more, for the narrow screen where the bar has no room for the pencil (the
+// stylesheet shows it only there). Each fact carries its own separator, so it hides along.
 const facts = []
 const changed = page.meta?.git_revision_date_localized_raw_date
 if (changed) {
   const time = document.createElement('time')
   time.dateTime = page.meta.git_revision_date_localized_raw_iso_date ?? ''
   time.textContent = changed
-  facts.push(['Laatst gewijzigd op ', time])
+  const fact = document.createElement('span')
+  fact.append('Laatst gewijzigd op ', time)
+  facts.push(fact)
 }
 if (page.editUrl) {
   const edit = document.createElement('a')
   edit.href = page.editUrl
   edit.textContent = 'Bewerk deze pagina'
-  facts.push([edit])
+  const fact = document.createElement('span')
+  fact.className = 'lintje-zensical-page__edit'
+  fact.append(edit)
+  facts.push(fact)
 }
 if (facts.length) {
   const line = document.createElement('p')
   line.className = 'lintje-zensical-page__changed'
-  facts.forEach((parts, index) => line.append(...(index ? [' · '] : []), ...parts))
+  facts.forEach((fact, index) => {
+    if (index) fact.prepend(' · ')
+    line.append(fact)
+  })
   document.querySelector('.lintje-zensical-page__content')?.append(line)
 }
 
