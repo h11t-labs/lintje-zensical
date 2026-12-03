@@ -3,6 +3,14 @@
 De wijzigingen per versie, in de vorm van [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/).
 De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.2.1] - 2026-12-03
+
+### Opgelost
+
+- "Bewerk deze pagina" staat op een breed scherm niet meer twee keer: alleen het potlood in de
+  menubalk. De link onder de tekst staat er alleen nog op een smal scherm, waar het potlood
+  wegvalt.
+
 ## [0.2.0] - 2026-12-02
 
 ### Toegevoegd
@@ -47,5 +55,6 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 - Een menu als gewone links en tabbladen in alleen CSS voor het script er is.
 - De pagina "niet gevonden" werkt ook voor een site in een submap, zoals op GitHub Pages.
 
+[0.2.1]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.2.1
 [0.2.0]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.2.0
 [0.1.0]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.1.0
