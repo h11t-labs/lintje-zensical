@@ -195,7 +195,7 @@ def test_a_site_without_settings_gets_lintjes_defaults(tmp_path: Path) -> None:
     )
     site = build(tmp_path)
     html = (site / "index.html").read_text()
-    assert 'data-theme="rijksoverheid" data-style-version="classic"' in html
+    assert 'data-theme="rijksoverheid" data-style-version="classic">' in html
     assert context_of(html)["lintjeTheme"] == "rijksoverheid"
     # Without `site_url` the page for a missing address starts at the domain's root.
     not_found = (site / "404.html").read_text()
@@ -242,8 +242,3 @@ def test_own_primary_and_accent_override_the_theme(tmp_path: Path) -> None:
             'data-theme="marine" data-style-version="classic" style="--primary: #39870c; --accent: #ffb612;"'
             in page.read_text()
         )
-
-
-def test_without_own_colours_the_page_has_no_style(site: Path) -> None:
-    html = (site / "index.html").read_text()
-    assert not re.search(r"<html[^>]* style=", html)

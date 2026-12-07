@@ -31,6 +31,9 @@ nav = [
 [project.extra.lintje]
 theme = "rijksoverheid"
 style_version = "new"
+# Own colours over the theme's; these are Rijksoverheid's own, so the site looks the same.
+primary_color = "#154273"
+accent_color = "#E17000"
 # Where the menu stands: above the page ("top", the default) or beside it ("side").
 layout = "top"
 footer_links = [
