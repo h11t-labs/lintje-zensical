@@ -10,6 +10,10 @@
 {#- The page answers for any address, so its links start at the site's root: Zensical's
     `base_url` is the path of `site_url` (`/lintje-zensical` on GitHub Pages), or `/`. -#}
 {%- set root = base_url if base_url is defined and base_url != "/" else "" -%}
+{%- from "partials/lintje-zensical.html" import first_url, nav_json -%}
+{#- The start page; a site without one starts at its first page. -#}
+{%- set has_nav = nav is defined and nav and nav.items -%}
+{%- set home_url = (nav.homepage.url if nav.homepage else first_url(nav.items[0])) if has_nav else "" -%}
 {%- set own_favicon = config.theme.favicon and config.theme.favicon != "assets/images/favicon.png" -%}
 {%- set favicon = config.theme.favicon if own_favicon else ("assets/lintje-zensical/favicon.svg" if lintje_theme == "rijksoverheid" else "") -%}
 <!doctype html>
@@ -17,7 +21,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Pagina niet gevonden — {{ config.site_name }}</title>
+    <title>Pagina niet gevonden — {{ config.site_name | e }}</title>
     {%- if favicon %}
     <link rel="icon" href="{{ root }}/{{ favicon }}">
     {%- endif %}
@@ -25,6 +29,9 @@
     <link rel="stylesheet" href="{{ root }}/assets/lintje/tokens.css">
     <link rel="stylesheet" href="{{ root }}/assets/lintje/prose.css">
     <link rel="stylesheet" href="{{ root }}/assets/lintje-zensical/lintje-zensical.css">
+    {%- for path in config.extra_css %}
+    <link rel="stylesheet" href="{{ path if "://" in path else root ~ "/" ~ path }}">
+    {%- endfor %}
     {#- Without script the frame never comes: the page shows at once instead of after the wait. -#}
     <noscript><style>lintje-shell:not(:defined) { visibility: visible; animation: none; }</style></noscript>
     <script>
@@ -37,13 +44,13 @@
     <script type="module" src="{{ root }}/assets/lintje-zensical/lintje-zensical.js"></script>
     <script type="module">
       import "{{ root }}/assets/lintje/tag/error-page.js"
-      document.getElementById("error").links = [{ label: "Naar de startpagina", href: "{{ root }}/" }]
+      document.getElementById("error").links = [{ label: "Naar de startpagina", href: "{{ root }}/{{ home_url }}" }]
     </script>
   </head>
   <body>
     <lintje-shell id="shell">
       <nav class="lintje-zensical-fallback" aria-label="Menu">
-        <a class="lintje-zensical-fallback__site" href="{{ root }}/">{{ config.site_name }}</a>
+        <a class="lintje-zensical-fallback__site" href="{{ root }}/{{ home_url }}">{{ config.site_name | e }}</a>
       </nav>
       <div class="lintje-zensical-page">
         <lintje-sub-nav class="lintje-zensical-page__nav" id="section-nav" hidden></lintje-sub-nav>
@@ -56,28 +63,31 @@
       </div>
       <lintje-footer slot="footer" id="footer"></lintje-footer>
     </lintje-shell>
-    <lintje-app-search id="search" label="Zoeken in {{ config.site_name }}"></lintje-app-search>
+    <lintje-app-search id="search" label="Zoeken in {{ config.site_name | e }}"></lintje-app-search>
     {#- The frame from the root: this page stands at any address. -#}
     <script type="application/json" id="lintje-zensical-context">
-      {{ {
-        "base": root,
-        "siteName": config.site_name,
-        "siteDescription": config.site_description,
-        "repoUrl": config.repo_url,
-        "repoName": config.repo_name,
-        "copyright": config.copyright,
-        "lintje": lintje,
-        "lintjeTheme": lintje_theme,
-        "nav": nav.items if nav is defined and nav else [],
-        "page": {
+      {
+        "site": {{ {
+          "base": root,
+          "home": home_url,
+          "siteName": config.site_name,
+          "siteDescription": config.site_description,
+          "repoUrl": config.repo_url,
+          "repoName": config.repo_name,
+          "copyright": config.copyright,
+          "lintje": lintje,
+          "lintjeTheme": lintje_theme
+        } | tojson }},
+        "nav": {{ nav_json(nav.items) if has_nav else "[]" }},
+        "page": {{ {
           "title": "Pagina niet gevonden",
           "url": "404.html",
           "meta": {},
           "toc": [],
           "isHomepage": false,
           "editUrl": none
-        }
-      } | tojson }}
+        } | tojson }}
+      }
     </script>
   </body>
 </html>

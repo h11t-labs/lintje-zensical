@@ -14,13 +14,12 @@
 {%- set own_favicon = config.theme.favicon and config.theme.favicon != "assets/images/favicon.png" -%}
 {%- set favicon = config.theme.favicon if own_favicon else ("assets/lintje-zensical/favicon.svg" if lintje_theme == "rijksoverheid" else "") -%}
 {%- set description = page.meta.description if page.meta.description is defined else config.site_description -%}
-{#- Where a menu entry leads: a page, or the first page of a section. -#}
-{%- macro first_url(item) -%}
-  {%- if item.url is not none -%}{{ item.url }}{%- else -%}{{ first_url(item.children[0]) }}{%- endif -%}
-{%- endmacro -%}
+{%- from "partials/lintje-zensical.html" import first_url, nav_json -%}
+{#- The start page; a site without one starts at its first page. -#}
+{%- set home_url = nav.homepage.url if nav.homepage else first_url(nav.items[0]) -%}
 {%- macro fallback_items(items) -%}
   {%- for item in items %}
-          <li><a href="{{ first_url(item) | url }}"{% if item.active and not item.children %} aria-current="page"{% endif %}>{{ item.title }}</a>
+          <li><a href="{{ first_url(item) | url }}"{% if item.active and not item.children %} aria-current="page"{% endif %}>{{ item.title | replace("<", "&lt;") }}</a>
           {%- if item.children and item.active %}<ul>{{ fallback_items(item.children) }}</ul>{% endif %}</li>
   {%- endfor %}
 {%- endmacro -%}
@@ -30,9 +29,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     {%- if description %}
-    <meta name="description" content="{{ description }}">
+    <meta name="description" content="{{ description | e }}">
     {%- endif %}
-    <title>{% if page.title and not is_home %}{{ page.title }} — {% endif %}{{ config.site_name }}</title>
+    {%- if config.site_author %}
+    <meta name="author" content="{{ config.site_author | e }}">
+    {%- endif %}
+    {%- if page.canonical_url %}
+    <link rel="canonical" href="{{ page.canonical_url | e }}">
+    {%- endif %}
+    {%- if generator is defined %}
+    <meta name="generator" content="{{ generator | e }}">
+    {%- endif %}
+    {#- A title from a heading comes escaped, one from the front matter as written: only `<` is
+        left to take out of either. -#}
+    <title>{% if page.title and not is_home %}{{ page.title | replace("<", "&lt;") }} — {% endif %}{{ config.site_name | e }}</title>
     {%- if favicon %}
     <link rel="icon" href="{{ favicon | url }}">
     {%- endif %}
@@ -40,6 +50,10 @@
     <link rel="stylesheet" href="{{ 'assets/lintje/tokens.css' | url }}">
     <link rel="stylesheet" href="{{ 'assets/lintje/prose.css' | url }}">
     <link rel="stylesheet" href="{{ 'assets/lintje-zensical/lintje-zensical.css' | url }}">
+    {#- The site's own sheets last, so they win from the theme's. -#}
+    {%- for path in config.extra_css %}
+    <link rel="stylesheet" href="{{ path | url }}">
+    {%- endfor %}
     {#- Without script the frame never comes: the page shows at once instead of after the wait. -#}
     <noscript><style>lintje-shell:not(:defined) { visibility: visible; animation: none; }</style></noscript>
     <script>
@@ -61,7 +75,7 @@
       {#- The way around before the script has drawn the frame, or without script: the site's
           sections and, under the reader's section, its pages. The shell takes over. -#}
       <nav class="lintje-zensical-fallback" aria-label="Menu">
-        <a class="lintje-zensical-fallback__site" href="{{ nav.homepage.url | url }}">{{ config.site_name }}</a>
+        <a class="lintje-zensical-fallback__site" href="{{ home_url | url }}">{{ config.site_name | e }}</a>
         <ul>{{ fallback_items(nav.items) }}
         </ul>
       </nav>
@@ -81,28 +95,35 @@
       </div>
       <lintje-footer slot="footer" id="footer"></lintje-footer>
     </lintje-shell>
-    <lintje-app-search id="search" label="Zoeken in {{ config.site_name }}"></lintje-app-search>
+    <lintje-app-search id="search" label="Zoeken in {{ config.site_name | e }}"></lintje-app-search>
     {#- What the host script composes the frame from. -#}
     <script type="application/json" id="lintje-zensical-context">
-      {{ {
-        "base": base_url,
-        "siteName": config.site_name,
-        "siteDescription": config.site_description,
-        "repoUrl": config.repo_url,
-        "repoName": config.repo_name,
-        "copyright": config.copyright,
-        "lintje": lintje,
-        "lintjeTheme": lintje_theme,
-        "nav": nav.items,
-        "page": {
+      {
+        "site": {{ {
+          "base": base_url,
+          "home": home_url,
+          "siteName": config.site_name,
+          "siteDescription": config.site_description,
+          "repoUrl": config.repo_url,
+          "repoName": config.repo_name,
+          "copyright": config.copyright,
+          "lintje": lintje,
+          "lintjeTheme": lintje_theme
+        } | tojson }},
+        "nav": {{ nav_json(nav.items) }},
+        "page": {{ {
           "title": page.title,
           "url": page.url,
           "meta": page.meta,
           "toc": page.toc,
           "isHomepage": is_home,
           "editUrl": page.edit_url
-        }
-      } | tojson }}
+        } | tojson }}
+      }
     </script>
+    {#- The site's own scripts, after the page they work on. -#}
+    {%- for script in config.extra_javascript %}
+    {{ script | script_tag }}
+    {%- endfor %}
   </body>
 </html>

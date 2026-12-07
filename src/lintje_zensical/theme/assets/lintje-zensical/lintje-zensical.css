@@ -29,7 +29,8 @@ a {
 }
 .lintje-zensical-page__nav { grid-area: nav; }
 .lintje-zensical-page__toc { grid-area: toc; }
-.lintje-zensical-page__content { grid-area: content; min-width: 0; }
+/* A word or address longer than the column breaks rather than widen the page. */
+.lintje-zensical-page__content { grid-area: content; min-width: 0; overflow-wrap: break-word; }
 .lintje-zensical-page > [hidden] { display: none; }
 .lintje-zensical-page:has(> .lintje-zensical-page__nav[hidden]) { grid-template-areas: 'toc' 'content'; }
 .lintje-zensical-page:has(> .lintje-zensical-page__toc[hidden]) { grid-template-areas: 'nav' 'content'; }
@@ -110,17 +111,17 @@ lintje-shell:not(:defined) {
   to { visibility: visible; }
 }
 
-/* The page header or the hero carries the title once it draws; until then Markdown's own h1 is
-   the title. */
-html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__content > h1:first-child {
+/* The page header or the hero carries the title once it draws: the script marks the h1 it took
+   as title. Until then, and for any other h1, Markdown's own heading stands. */
+.lintje-zensical-page__content .lintje-zensical-page__title {
   display: none;
 }
-html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__content > h1:first-child + * {
+.lintje-zensical-page__content > .lintje-zensical-page__title:first-child + * {
   margin-top: 0;
 }
 
 /* Tabs written with `===` work without script too: the radio before each label chooses the
-   block; the script turns them into lintje-tabs. */
+   block, up to twelve in a set; the script turns them into lintje-tabs. */
 .lintje-zensical-page__content .tabbed-set > input {
   position: absolute;
   opacity: 0;
@@ -128,7 +129,8 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 }
 .lintje-zensical-page__content .tabbed-labels {
   display: flex;
-  gap: var(--space-5);
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
   border-bottom: 1px solid var(--color-border-default);
 }
 .lintje-zensical-page__content .tabbed-labels > label {
@@ -144,7 +146,13 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(3):checked ~ .tabbed-content > .tabbed-block:nth-child(3),
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(4):checked ~ .tabbed-content > .tabbed-block:nth-child(4),
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(5):checked ~ .tabbed-content > .tabbed-block:nth-child(5),
-.lintje-zensical-page__content .tabbed-set > input:nth-of-type(6):checked ~ .tabbed-content > .tabbed-block:nth-child(6) {
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(6):checked ~ .tabbed-content > .tabbed-block:nth-child(6),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(7):checked ~ .tabbed-content > .tabbed-block:nth-child(7),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(8):checked ~ .tabbed-content > .tabbed-block:nth-child(8),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(9):checked ~ .tabbed-content > .tabbed-block:nth-child(9),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(10):checked ~ .tabbed-content > .tabbed-block:nth-child(10),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(11):checked ~ .tabbed-content > .tabbed-block:nth-child(11),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(12):checked ~ .tabbed-content > .tabbed-block:nth-child(12) {
   display: block;
 }
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(1):checked ~ .tabbed-labels > label:nth-child(1),
@@ -152,7 +160,13 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(3):checked ~ .tabbed-labels > label:nth-child(3),
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(4):checked ~ .tabbed-labels > label:nth-child(4),
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(5):checked ~ .tabbed-labels > label:nth-child(5),
-.lintje-zensical-page__content .tabbed-set > input:nth-of-type(6):checked ~ .tabbed-labels > label:nth-child(6) {
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(6):checked ~ .tabbed-labels > label:nth-child(6),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(7):checked ~ .tabbed-labels > label:nth-child(7),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(8):checked ~ .tabbed-labels > label:nth-child(8),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(9):checked ~ .tabbed-labels > label:nth-child(9),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(10):checked ~ .tabbed-labels > label:nth-child(10),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(11):checked ~ .tabbed-labels > label:nth-child(11),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(12):checked ~ .tabbed-labels > label:nth-child(12) {
   font-weight: 700;
 }
 .lintje-zensical-page__content .tabbed-set > input:focus-visible ~ .tabbed-labels {
@@ -232,6 +246,73 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 }
 .lintje-zensical-page__content .highlight:has(.filename) > lintje-copy-button {
   top: 0;
+}
+/* The anchor of a code line is where a link to the line lands, not a link: out of the Tab order. */
+.lintje-zensical-page__content .highlight a[id^='__codelineno']:empty {
+  visibility: hidden;
+}
+/* A marked line is marked over the block's whole width. */
+.lintje-zensical-page__content .highlight .hll {
+  display: block;
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+}
+
+/* Code with line numbers is a table: one block with the numbers in a quiet column, which stays
+   in place while the code scrolls. The table's wrapper scrolls and carries the frame. */
+.lintje-zensical-page__content .lintje-prose__table:has(> .highlighttable) {
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-subtle);
+}
+.lintje-zensical-page__content .highlighttable {
+  border-collapse: separate;
+  border-spacing: 0;
+  font: inherit;
+}
+.lintje-zensical-page__content .highlighttable :is(th, td) {
+  padding: 0;
+  border: 0;
+  vertical-align: top;
+}
+.lintje-zensical-page__content .highlighttable th.filename {
+  display: table-cell;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+}
+.lintje-zensical-page__content .highlighttable span.filename {
+  border: 0;
+  border-bottom: 1px solid var(--color-border-default);
+  background: none;
+}
+.lintje-zensical-page__content .highlighttable pre {
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.lintje-zensical-page__content .highlighttable .linenos {
+  position: sticky;
+  left: 0;
+  width: 1%;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  text-align: right;
+  user-select: none;
+}
+.lintje-zensical-page__content .highlighttable .linenos pre {
+  padding-right: var(--space-2);
+}
+.lintje-zensical-page__content .highlighttable .linenos a {
+  color: inherit;
+  text-decoration: none;
+}
+.lintje-zensical-page__content .highlighttable .code pre {
+  padding-left: var(--space-2);
+}
+.lintje-zensical-page__content .highlighttable .code .hll {
+  margin-left: calc(-1 * var(--space-2));
+  padding-left: var(--space-2);
 }
 /* Syntax in text colours only, so every part reaches 4.5:1 in both modes. */
 .lintje-zensical-page__content .highlight :is(.k, .kd, .kn, .kr, .kt, .ow, .nt) { color: var(--color-link); }
@@ -319,6 +400,23 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 }
 .lintje-zensical-page__content summary { cursor: pointer; list-style: none; }
 .lintje-zensical-page__content summary::-webkit-details-marker { display: none; }
+/* What opens shows it, as Lintje's expander does: the arrow at the end, turned while open. */
+.lintje-zensical-page__content summary::after {
+  content: '';
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: auto;
+  background: var(--color-text-primary);
+  mask: url('../lintje/icons/functioneel-delta-omlaag.svg') center / contain no-repeat;
+}
+.lintje-zensical-page__content details[open] > summary::after {
+  rotate: 180deg;
+}
+.lintje-zensical-page__content summary:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
 /* The text under the title stands on the title's word, not under the icon. */
 .lintje-zensical-page__content :is(.admonition, details) > :not(.admonition-title, summary) {
   margin-left: calc(1.25rem + var(--space-3));
@@ -349,4 +447,6 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 }
 .lintje-zensical-page__content lintje-tabs {
   display: block;
+  /* A link to a tab lands under the bar that stays in view. */
+  scroll-margin-top: calc(var(--h-sticky) + var(--space-4));
 }

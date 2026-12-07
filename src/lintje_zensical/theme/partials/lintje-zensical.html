@@ -1,0 +1,16 @@
+{#- Where a menu entry leads: a page, or the first page of a section. -#}
+{%- macro first_url(item) -%}
+  {%- if item.url is not none -%}{{ item.url }}{%- else -%}{{ first_url(item.children[0]) }}{%- endif -%}
+{%- endmacro -%}
+{#- The menu for the host script: of each page only what the frame draws. A page's whole front
+    matter here would put every page's in every page. -#}
+{%- macro nav_json(items) -%}
+[
+{%- for item in items -%}
+{"title": {{ item.title | tojson }}, "url": {{ item.url | tojson }}, "active": {{ (item.active or false) | tojson }}, "is_index": {{ (item.is_index or false) | tojson }}
+{%- if item.meta and item.meta.icon %}, "icon": {{ item.meta.icon | tojson }}{% endif -%}
+{%- if item.children %}, "children": {{ nav_json(item.children) }}{% endif -%}
+}{% if not loop.last %},{% endif %}
+{%- endfor -%}
+]
+{%- endmacro -%}
