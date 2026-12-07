@@ -4,7 +4,7 @@
 site_name = "Lintje-documentatie"
 site_description = "Proef van een Zensical-thema gebouwd met de elementen van Lintje"
 site_url = "https://h11t-labs.github.io/lintje-zensical/"
-# The repository in the foot, and "Bewerk deze pagina" under each title.
+# The repository in the foot, and "Bewerk deze pagina" as a pencil in the bar.
 repo_url = "https://github.com/h11t-labs/lintje-zensical"
 edit_uri = "edit/main/docs/"
 nav = [
@@ -38,7 +38,7 @@ footer_links = [
   { label = "Privacy", href = "https://example.org/privacy" },
 ]
 
-# The date a page last changed in git, under its title.
+# The date a page last changed in git, under its text.
 [project.plugins.git-revision-date-localized]
 
 [project.theme]
@@ -53,7 +53,6 @@ def_list = {}
 footnotes = {}
 md_in_html = {}
 toc.permalink = true
-pymdownx.arithmatex.generic = true
 pymdownx.betterem = {}
 pymdownx.caret = {}
 pymdownx.details = {}
@@ -68,9 +67,7 @@ pymdownx.magiclink = {}
 pymdownx.mark = {}
 pymdownx.smartsymbols = {}
 # pymdownx.snippets.base_path = "includes"
-pymdownx.superfences.custom_fences = [
-  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
-]
+pymdownx.superfences = {}
 pymdownx.tabbed.alternate_style = true
 pymdownx.tabbed.combine_header_slug = true
 pymdownx.tasklist.custom_checkbox = true

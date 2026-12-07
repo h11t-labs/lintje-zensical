@@ -26,7 +26,7 @@ footer_links = [
 | `organisation` | die van het thema | Een andere naam bij het embleem, zoals die van een ministerie |
 | `byline` | geen | Een tweede regel onder die naam |
 | `emblem` | dat van het thema | Een ander embleem, als bestandsnaam uit de iconen van Lintje |
-| `primary_color` | die van het thema | Een eigen primaire kleur, zoals `"#39870c"`: het menu, de knoppen, de links |
+| `primary_color` | die van het thema | Een eigen primaire kleur, zoals `"#275937"`: het menu, de knoppen, de links |
 | `accent_color` | die van het thema | Een eigen accentkleur, zoals `"#ffb612"` |
 
 ## Het embleem
@@ -49,12 +49,14 @@ er vanzelf uit.
 ```toml
 [project.extra.lintje]
 theme = "rijksoverheid"
-primary_color = "#39870c"
+primary_color = "#275937"
 accent_color = "#ffb612"
 ```
 
-Op de primaire kleur staat witte tekst, en ze is de kleur van een link. Kies er dus een die
-minstens 4,5:1 haalt tegen wit; Lintje toetst een eigen kleur niet. Zie
+Op de primaire kleur staat witte tekst, en ze is de kleur van een link. Een link staat op de
+achtergrond van de pagina en op die van een melding, en die zijn iets donkerder dan wit. Kies
+dus een kleur die daar minstens 4,5:1 haalt: tegen wit is dat ruim 5,5:1. Lintje toetst een
+eigen kleur niet; het thema meldt een te lichte kleur in de console van de browser. Zie
 [het thema in Lintje](https://github.com/h11t-labs/lintje/blob/main/docs/guides/theming.md#het-thema).
 
 ## Wat Zensical al weet
@@ -66,7 +68,11 @@ Een paar gewone instellingen van Zensical komen ook in beeld:
 - `edit_uri` geeft elke pagina een potlood "Bewerk deze pagina" in de menubalk. Op een smal
   scherm, waar de menubalk inklapt, staat die link onder de tekst. Bij GitHub zet Zensical `edit/master/docs` als je niets opgeeft, dus noem je branch:
   `edit_uri = "edit/main/docs/"`.
-- `copyright` staat rechtsonder in de voet.
+- `copyright` staat rechtsonder in de voet, als tekst: van HTML blijven de woorden over.
+- `site_author` staat als auteur in de `<head>` van elke pagina, en met `site_url` krijgt elke
+  pagina haar vaste adres (`canonical`).
+- `extra_css` en `extra_javascript` laden je eigen stijl en scripts, zie
+  [Eigen stijl en scripts](#eigen-stijl-en-scripts).
 - `favicon` onder `[project.theme]` is het icoon in het tabblad, als pad onder `docs/`. Zonder
   krijgt het thema `rijksoverheid` het lint van de huisstijl. De andere thema's hebben geen eigen
   favicon: geef er daar zelf een.
@@ -79,6 +85,13 @@ In de front matter van een pagina:
 - `description` staat als regel onder de titel, en in de `<meta name="description">` van de pagina.
 - `icon` is het icoon van de pagina in het smalle zijmenu, als bestandsnaam uit de iconen van
   Lintje (`functioneel-home`).
+- `hide` laat een lijst naast de tekst weg: `navigation` de pagina's van de sectie, `toc` "Op
+  deze pagina".
+
+```yaml
+hide:
+  - toc
+```
 
 De startpagina opent met een hero, met de titel en de `description` van de pagina. Met `hero`
 in haar front matter krijgt hij een link verder, naar een pagina van de site of een ander adres:
@@ -89,7 +102,34 @@ hero:
   href: aan-de-slag/
 ```
 
-Bij zoeken staat onder elke pagina een stukje tekst waarin de term voorkomt.
+Zoeken vindt de pagina's en de delen waarin elk woord van je vraag staat, met of zonder
+accenten: "kopieren" vindt ook "kopiëren". Onder elk resultaat staat een stukje tekst waarin
+een woord voorkomt.
+
+## Eigen stijl en scripts
+
+Met `extra_css` en `extra_javascript` van Zensical laadt elke pagina je eigen bestanden, als
+pad onder `docs/` of als adres. De stijl komt na die van het thema, de scripts onderaan de
+pagina.
+
+```toml
+[project]
+extra_css = ["css/eigen.css"]
+extra_javascript = ["js/eigen.js"]
+```
+
+Het thema tekent zelf geen diagrammen of formules. Een `mermaid`-blok of een formule van
+`pymdownx.arithmatex` blijft tekst tot je het script ervoor laadt:
+
+```toml
+[project]
+extra_javascript = ["js/mermaid.min.js"]
+
+[project.markdown_extensions]
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+```
 
 ## Het menu
 
