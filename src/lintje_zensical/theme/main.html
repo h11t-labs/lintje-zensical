@@ -117,8 +117,12 @@
           "meta": page.meta,
           "toc": page.toc,
           "isHomepage": is_home,
-          "editUrl": page.edit_url
-        } | tojson }}
+          "editUrl": page.edit_url,
+          "previous": {"title": page.previous_page.title, "url": page.previous_page.url} if page.previous_page else none,
+          "next": {"title": page.next_page.title, "url": page.next_page.url} if page.next_page else none
+        } | tojson }},
+        "alternate": {{ (config.extra.alternate if config.extra.alternate is defined else []) | tojson }},
+        "language": {{ config.theme.language | tojson }}
       }
     </script>
     {#- The site's own scripts, after the page they work on. -#}

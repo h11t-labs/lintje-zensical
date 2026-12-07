@@ -27,10 +27,27 @@ for (const name of used) {
   )
 }
 
-const { site, nav, page } = JSON.parse(document.getElementById('lintje-zensical-context').textContent)
+const { site, nav, page, alternate = [], language = 'nl' } = JSON.parse(
+  document.getElementById('lintje-zensical-context').textContent,
+)
 const { lintje } = site
 const root = document.documentElement
 const content = document.querySelector('.lintje-zensical-page__content')
+
+// The theme's own words, in the site's language: Dutch, or English when `language` says so.
+const WORDS = {
+  nl: {
+    toc: 'Op deze pagina', edit: 'Bewerk deze pagina', changed: 'Laatst gewijzigd op ', source: 'Broncode op',
+    made: 'Gemaakt met Zensical en Lintje', pages: 'Pagina’s', results: 'Resultaten', code: 'Codeblok',
+    table: 'Tabel', variants: 'Varianten', previous: 'Vorige', next: 'Volgende', search: 'Zoeken in', language: 'Taal',
+  },
+  en: {
+    toc: 'On this page', edit: 'Edit this page', changed: 'Last changed on ', source: 'Source on',
+    made: 'Made with Zensical and Lintje', pages: 'Pages', results: 'Results', code: 'Code block',
+    table: 'Table', variants: 'Variants', previous: 'Previous', next: 'Next', search: 'Search', language: 'Language',
+  },
+}
+const words = WORDS[language.slice(0, 2)] ?? WORDS.nl
 
 /** A URL from Zensical (relative to the site's root) as a link from this page. */
 const link = (url) => `${site.base}/${url ?? ''}`.replace(/\/\.\//g, '/')
@@ -93,14 +110,20 @@ const pagesOf = (item) => (isSection(item) ? item.children.flatMap(pagesOf) : [i
 const firstPage = (item) => (isSection(item) ? pagesOf(item)[0] : item)
 // The narrow menu shows only icons: a page names its own with `icon` in its front matter.
 const iconOf = (item) =>
-  firstPage(item).icon ?? (item.is_index ? 'functioneel-home' : 'op-kantoor-document-met-lijnen')
+  firstPage(item).icon ?? (firstPage(item).url === site.home ? 'functioneel-home' : 'op-kantoor-document-met-lijnen')
 // The bar holds the top level; a section opens its first page and lights up for every page in it.
-const navigation = nav.map((item) => ({
+const side = (lintje.layout ?? 'top') === 'side'
+const toLink = (item) => ({
   label: text(item.title),
   href: link(firstPage(item).url),
-  active: item.active,
+  active: isSection(item) ? false : item.active,
   icon: iconOf(item),
-}))
+})
+// Beside the page the menu has room for every page: a section is a group with its pages under
+// it, so the text needs no second list.
+const navigation = side
+  ? nav.map((item) => (isSection(item) ? { label: text(item.title), links: pagesOf(item).map(toLink) } : toLink(item)))
+  : nav.map((item) => ({ ...toLink(item), active: item.active }))
 
 /** The sections from the top down to the page: Zensical marks each one on the path `active`. */
 const path = []
@@ -136,6 +159,11 @@ const drawShell = () => {
     menu: localStorage.getItem(MENU_KEY) ?? 'pinned',
     navigation,
     pageName: text(page.title),
+    logo: lintje.logo ? link(lintje.logo) : undefined,
+    environment: lintje.environment,
+    version: lintje.version,
+    feedback: lintje.feedback,
+    share: lintje.share,
     search: true,
     view: { mode: modeSetting() },
   }
@@ -171,12 +199,32 @@ if (hero) {
 const pageHeader = document.getElementById('page-header')
 if (pageHeader) pageHeader.data = { title, description: page.meta?.description }
 
+// Own links at the end of the bar, and the choice of language (`extra.alternate`).
+for (const entry of lintje.header_links ?? []) {
+  const button = document.createElement('lintje-button')
+  button.slot = 'end'
+  button.variant = 'flat'
+  button.href = entry.href
+  button.textContent = entry.label
+  import('../lintje/tag/button.js')
+  shell.append(button)
+}
+if (alternate.length) {
+  import('../lintje/tag/language-nav.js')
+  const choice = document.createElement('lintje-language-nav')
+  choice.slot = 'end'
+  choice.label = words.language
+  choice.languages = alternate.map((entry) => ({ code: entry.lang, label: entry.name, href: entry.link }))
+  choice.current = language
+  shell.append(choice)
+}
+
 // Where to change the page (`edit_uri`): a pencil at the end of the bar, so the head stays short.
 if (page.editUrl) {
   const edit = document.createElement('lintje-icon-button')
   edit.slot = 'end'
   edit.icon = 'functioneel-bewerken'
-  edit.label = 'Bewerk deze pagina'
+  edit.label = words.edit
   edit.variant = 'flat'
   edit.href = page.editUrl
   shell.append(edit)
@@ -192,13 +240,13 @@ if (changed) {
   time.dateTime = page.meta.git_revision_date_localized_raw_iso_date ?? ''
   time.textContent = changed
   const fact = document.createElement('span')
-  fact.append('Laatst gewijzigd op ', time)
+  fact.append(words.changed, time)
   facts.push(fact)
 }
 if (page.editUrl) {
   const edit = document.createElement('a')
   edit.href = page.editUrl
-  edit.textContent = 'Bewerk deze pagina'
+  edit.textContent = words.edit
   const fact = document.createElement('span')
   fact.className = 'lintje-zensical-page__edit'
   fact.append(edit)
@@ -212,6 +260,26 @@ if (facts.length) {
     line.append(fact)
   })
   content?.append(line)
+}
+
+// Under the text: the page before and the page after, in the order of the menu.
+if (content && (page.previous || page.next) && !page.isHomepage) {
+  import('../lintje/tag/button.js')
+  const row = document.createElement('nav')
+  row.className = 'lintje-zensical-page__onward'
+  row.setAttribute('aria-label', `${words.previous} / ${words.next}`)
+  for (const [key, icon, side] of [['previous', 'functioneel-delta-naar-links', 'icon'], ['next', 'functioneel-delta-naar-rechts', 'iconRight']]) {
+    const target = page[key]
+    if (!target) continue
+    const button = document.createElement('lintje-button')
+    button.variant = 'secondary'
+    button.href = link(target.url)
+    button[side] = icon
+    button.className = `lintje-zensical-page__${key}`
+    button.textContent = `${words[key]}: ${text(target.title)}`
+    row.append(button)
+  }
+  content.append(row)
 }
 
 const crumbs = document.getElementById('crumbs')
@@ -246,7 +314,7 @@ const toSectionItem = (item) => ({
 })
 const sectionNav = document.getElementById('section-nav')
 const currentSection = path[0]
-if (currentSection && !hidden.includes('navigation')) {
+if (currentSection && !hidden.includes('navigation') && !side) {
   const groups = []
   for (const item of currentSection.children) {
     if (isSection(item)) groups.push({ label: text(item.title), items: item.children.map(toSectionItem) })
@@ -262,6 +330,8 @@ if (currentSection && !hidden.includes('navigation')) {
 /* "Op deze pagina": the page's headings under its title ------------------------------------ */
 
 const toc = document.getElementById('toc')
+toc.label = words.toc
+document.getElementById('search').label = `${words.search} ${site.siteName}`
 const toItem = (entry) => ({
   label: text(entry.title),
   href: entry.url,
@@ -270,7 +340,7 @@ const toItem = (entry) => ({
 // The h1 is the page header's title; the list starts at the sections under it.
 const headings = h1 ? [...h1.children, ...page.toc.filter((entry) => entry !== h1)] : page.toc
 if (headings.length && !hidden.includes('toc')) {
-  toc.groups = [{ label: 'Op deze pagina', items: headings.map(toItem) }]
+  toc.groups = [{ label: words.toc, items: headings.map(toItem) }]
   followHeadings(headings)
 } else {
   toc.hidden = true
@@ -292,7 +362,7 @@ function followHeadings(entries) {
       active: entry.id === current,
       items: entry.children?.length ? entry.children.map(withActive) : undefined,
     })
-    toc.groups = [{ label: 'Op deze pagina', items: entries.map(withActive) }]
+    toc.groups = [{ label: words.toc, items: entries.map(withActive) }]
   }
   addEventListener('scroll', mark, { passive: true, capture: true })
   addEventListener('resize', mark)
@@ -300,15 +370,34 @@ function followHeadings(entries) {
   Promise.all([shell.updateComplete, document.fonts.ready]).then(() => requestAnimationFrame(mark))
 }
 
+// Between the phone and the wide screen a list has no column of its own: above the text it is
+// a title that opens, not a list the reader scrolls past on every page.
+import('../lintje/tag/expander.js')
+for (const [list, range] of [[sectionNav, 'nav'], [toc, 'toc']]) {
+  if (list.hidden) continue
+  const fold = document.createElement('lintje-expander')
+  fold.className = `lintje-zensical-page__fold lintje-zensical-page__fold--${range}`
+  fold.heading = list.label || words.toc
+  const copy = document.createElement('lintje-sub-nav')
+  copy.label = list.label
+  copy.expanded = list === toc
+  const mirror = () => (copy.groups = list === toc ? list.groups.map((group) => ({ items: group.items })) : list.groups)
+  mirror()
+  if (list === toc) new MutationObserver(mirror).observe(list, { attributes: true }), addEventListener('scroll', mirror, { passive: true })
+  fold.append(copy)
+  list.after(fold)
+}
+
 /* The foot --------------------------------------------------------------------------------- */
 
 // The repository stands with the links every page carries; the copyright is the foot's note.
-const repository = site.repoUrl ? [{ label: `Broncode op ${site.repoName ?? 'git'}`, href: site.repoUrl }] : []
+const repository = site.repoUrl ? [{ label: `${words.source} ${site.repoName ?? 'git'}`, href: site.repoUrl }] : []
 document.getElementById('footer').data = {
   tagline: site.siteDescription,
+  columns: lintje.footer_columns,
   links: [...(lintje.footer_links ?? []), ...repository],
   // The foot's note is text: of a copyright written as HTML its words stay.
-  note: site.copyright ? plain(site.copyright).trim() : 'Gemaakt met Zensical en Lintje',
+  note: site.copyright ? plain(site.copyright).trim() : words.made,
 }
 
 /* Search: Zensical's index, answered here ------------------------------------------------- */
@@ -370,7 +459,7 @@ const snippet = (item, words) => {
 const answer = async (term) => {
   const words = fold(term).split(/\s+/).filter(Boolean)
   if (!words.length) {
-    return [{ label: 'Pagina’s', items: pages.map((item) => ({ id: item.url, label: text(item.title), href: link(item.url) })) }]
+    return [{ label: words.pages, items: pages.map((item) => ({ id: item.url, label: text(item.title), href: link(item.url) })) }]
   }
   const found = (await loadIndex()).filter((item) =>
     words.every((word) => item.foldedTitle.includes(word) || item.foldedBody.includes(word)),
@@ -379,7 +468,7 @@ const answer = async (term) => {
   const rest = found.filter((item) => !inTitle.includes(item))
   return [
     {
-      label: 'Resultaten',
+      label: words.results,
       items: [...inTitle, ...rest].slice(0, 20).map((item) => ({
         id: item.location,
         label: item.title,
@@ -421,12 +510,12 @@ search.addEventListener('lintje-close', () => (search.open = false))
 // that fits is no stop and no region. A table can't scroll and still fill the column, so it
 // scrolls in prose.css's wrapper, as in lintje-prose. Each block has a name of its own: a screen
 // reader lists them as regions.
-const scrollers = { Codeblok: [], Tabel: [] }
+const scrollers = { [words.code]: [], [words.table]: [] }
 const scroller = (element, kind, name) => scrollers[kind].push([element, name])
 // A diagram written as a `mermaid` fence is drawn by the site's own script, not read as code.
 for (const block of content.querySelectorAll('pre:not(.mermaid)')) {
   if (block.closest('.highlighttable')) continue
-  scroller(block, 'Codeblok', block.closest('.highlight')?.querySelector('.filename')?.textContent.trim())
+  scroller(block, words.code, block.closest('.highlight')?.querySelector('.filename')?.textContent.trim())
 }
 for (const table of content.querySelectorAll('table')) {
   const wrapper = document.createElement('div')
@@ -434,8 +523,8 @@ for (const table of content.querySelectorAll('table')) {
   table.replaceWith(wrapper)
   wrapper.append(table)
   // Code with line numbers is a table of its own (`highlighttable`): its wrapper is the one stop.
-  if (table.classList.contains('highlighttable')) scroller(wrapper, 'Codeblok', table.querySelector('.filename')?.textContent.trim())
-  else scroller(wrapper, 'Tabel', table.caption?.textContent.trim())
+  if (table.classList.contains('highlighttable')) scroller(wrapper, words.code, table.querySelector('.filename')?.textContent.trim())
+  else scroller(wrapper, words.table, table.caption?.textContent.trim())
 }
 const names = new Map()
 const fit = (element) => {
@@ -474,18 +563,28 @@ for (const box of content.querySelectorAll('.task-list-item input[type="checkbox
   box.setAttribute('aria-label', words.replace(/\s+/g, ' ').trim())
 }
 
-// A code block gets Lintje's copy button in its corner.
+// A code block has a bar above it: the file's name or the language, and Lintje's copy button.
+// The button never lies over the first line.
 for (const [n, block] of content.querySelectorAll('.highlight').entries()) {
   const code = block.querySelector('pre > code')
-  if (!code) continue
+  if (!code || block.localName !== 'div') continue
   code.id ||= `lintje-zensical-code-${n}`
+  const named = block.querySelector('.filename')
+  const language = [...block.classList].find((name) => name.startsWith('language-'))?.slice('language-'.length)
+  const bar = document.createElement('div')
+  bar.className = 'lintje-zensical-code__bar'
+  const name = document.createElement('span')
+  name.className = named ? 'lintje-zensical-code__name lintje-zensical-code__name--file' : 'lintje-zensical-code__name'
+  name.textContent = named?.textContent.trim() ?? (language && language !== 'text' ? language : '')
   const button = document.createElement('lintje-copy-button')
   button.target = code.id
   button.iconOnly = true
   button.variant = 'flat'
   button.size = 'compact'
   button.description = 'code'
-  block.append(button)
+  bar.append(name, button)
+  block.prepend(bar)
+  block.classList.add('lintje-zensical-code')
 }
 
 // Tabs written with `===` become lintje-tabs, with each block slotted under its tab.
@@ -496,7 +595,7 @@ for (const set of content.querySelectorAll('.tabbed-set')) {
   const blocks = [...set.querySelectorAll(':scope > .tabbed-content > .tabbed-block')]
   const checked = inputs.findIndex((input) => input.checked)
   const tabs = document.createElement('lintje-tabs')
-  tabs.label = 'Varianten'
+  tabs.label = words.variants
   tabs.tabs = labels.map((label, index) => ({ value: `tab-${index}`, label: label.textContent.trim() }))
   tabs.value = `tab-${Math.max(checked, 0)}`
   for (const [index, block] of blocks.entries()) {

@@ -450,3 +450,53 @@ lintje-shell:not(:defined) {
   /* A link to a tab lands under the bar that stays in view. */
   scroll-margin-top: calc(var(--h-sticky) + var(--space-4));
 }
+
+/* --- Proposals ---------------------------------------------------------------------------- */
+
+/* Previous and next under the text. */
+.lintje-zensical-page__onward {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-default);
+}
+.lintje-zensical-page__next { margin-left: auto; }
+
+/* A list above the text is a closed expander between 768 px and the width where it gets its
+   column; below 768 px the sub-nav is a button of its own, wider it is the list. */
+.lintje-zensical-page__fold { display: none; }
+@media screen and (min-width: 768px) and (max-width: 1023.98px) {
+  .lintje-zensical-page > .lintje-zensical-page__nav:not([hidden]),
+  .lintje-zensical-page > .lintje-zensical-page__toc:not([hidden]) { display: none; }
+  .lintje-zensical-page__fold { display: block; }
+  .lintje-zensical-page { grid-template-areas: 'nav' 'toc' 'content'; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .lintje-zensical-page__fold--nav { grid-area: nav; }
+  .lintje-zensical-page__fold--toc { grid-area: toc; }
+  .lintje-zensical-page__content { margin-top: var(--space-5); }
+}
+@media screen and (min-width: 1024px) and (max-width: 1279.98px) {
+  .lintje-zensical-page > .lintje-zensical-page__toc:not([hidden]) { display: none; }
+  .lintje-zensical-page__fold--toc { display: block; grid-area: toc; }
+}
+
+/* The bar above a code block. */
+.lintje-zensical-page__content .lintje-zensical-code > .lintje-zensical-code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--h-button-compact, 2rem);
+  padding: 0 var(--space-1) 0 var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-bottom: 0;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  font: var(--text-small);
+}
+.lintje-zensical-page__content .lintje-zensical-code__name--file { color: var(--color-text-primary); font-weight: 700; }
+.lintje-zensical-page__content .lintje-zensical-code .filename { display: none; }
+.lintje-zensical-page__content .lintje-zensical-code .highlighttable tr:has(> th.filename) { display: none; }
+.lintje-zensical-page__content .lintje-zensical-code > pre,
+.lintje-zensical-page__content .lintje-zensical-code > .lintje-prose__table { margin-top: 0; }
