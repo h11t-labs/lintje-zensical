@@ -26,6 +26,8 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 - Een pagina draagt van het menu alleen nog wat het kader tekent, niet meer de front matter van
   elke andere pagina: de pagina's van de voorbeeldsite zijn ruim de helft kleiner.
 - De regelnummers naast een codeblok zijn geen links meer: een blok is één stap met Tab.
+- Een codeblok of tabel is alleen nog een stap met Tab, en een gebied voor een schermlezer, als
+  hij opzij scrolt.
 - Het voorbeeld van een eigen primaire kleur is donkergroen (`#275937`); het vorige voorbeeld
   haalde als link 4,3:1 op de achtergrond van de pagina.
 
