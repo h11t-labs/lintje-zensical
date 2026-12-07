@@ -226,3 +226,24 @@ def test_favicon(tmp_path: Path, settings: str, icon: str | None) -> None:
     for page in (site / "index.html", site / "404.html"):
         links = re.findall(r'<link rel="icon" href="([^"]+)">', page.read_text())
         assert [link.lstrip("./") for link in links] == ([icon] if icon else [])
+
+
+def test_own_primary_and_accent_override_the_theme(tmp_path: Path) -> None:
+    need_lintje()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "index.md").write_text("# Welkom\n")
+    (tmp_path / "zensical.toml").write_text(
+        '[project]\nsite_name = "Kleur"\n\n[project.theme]\nname = "lintje"\n\n'
+        '[project.extra.lintje]\ntheme = "marine"\nprimary_color = "#39870c"\naccent_color = "#ffb612"\n'
+    )
+    site = build(tmp_path)
+    for page in (site / "index.html", site / "404.html"):
+        assert (
+            'data-theme="marine" data-style-version="classic" style="--primary: #39870c; --accent: #ffb612;"'
+            in page.read_text()
+        )
+
+
+def test_without_own_colours_the_page_has_no_style(site: Path) -> None:
+    html = (site / "index.html").read_text()
+    assert not re.search(r"<html[^>]* style=", html)

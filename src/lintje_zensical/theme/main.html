@@ -4,6 +4,10 @@
 {#- Lintje's own defaults: the Rijksoverheid theme, the classic house style until 1.0. -#}
 {%- set lintje_theme = lintje.theme | default("rijksoverheid") -%}
 {%- set style_version = lintje.style_version | default("classic") -%}
+{#- An own primary or accent colour overrides the theme's. Inline on <html>, so it beats every
+    theme selector in tokens.css; the hover, line and dark tints derive from it. -#}
+{%- set colours = ("--primary: " ~ lintje.primary_color ~ ";" if lintje.primary_color else "")
+    ~ (" --accent: " ~ lintje.accent_color ~ ";" if lintje.accent_color else "") -%}
 {%- set is_home = page.url == "" -%}
 {#- The site's own `favicon`; Zensical's default stands for none. Without one, a Rijksoverheid
     site gets the house style's ribbon; the other themes' emblems have no favicon of their own. -#}
@@ -21,7 +25,7 @@
   {%- endfor %}
 {%- endmacro -%}
 <!doctype html>
-<html lang="{{ config.theme.language }}" data-theme="{{ lintje_theme }}" data-style-version="{{ style_version }}">
+<html lang="{{ config.theme.language }}" data-theme="{{ lintje_theme }}" data-style-version="{{ style_version }}"{% if colours %} style="{{ colours | trim | e }}"{% endif %}>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">

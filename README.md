@@ -103,6 +103,8 @@ footer_links = [
 | `organisation` | die van het thema | Een andere naam naast het embleem, zoals die van een ministerie |
 | `byline` | geen | Een tweede regel onder die naam |
 | `emblem` | dat van het thema | Een ander embleem, als bestandsnaam uit de iconen van Lintje |
+| `primary_color` | die van het thema | Een eigen primaire kleur, zoals `"#39870c"`: het menu, de knoppen, de links |
+| `accent_color` | die van het thema | Een eigen accentkleur, zoals `"#ffb612"` |
 
 > [!IMPORTANT]
 > Het beeldmerk en de huisstijl van de Rijksoverheid zijn voor organisaties van de
