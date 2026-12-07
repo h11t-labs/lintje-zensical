@@ -3,13 +3,17 @@
 {#- Lintje's own defaults: the Rijksoverheid theme, the classic house style until 1.0. -#}
 {%- set lintje_theme = lintje.theme | default("rijksoverheid") -%}
 {%- set style_version = lintje.style_version | default("classic") -%}
+{#- An own primary or accent colour overrides the theme's. Inline on <html>, so it beats every
+    theme selector in tokens.css; the hover, line and dark tints derive from it. -#}
+{%- set colours = ("--primary: " ~ lintje.primary_color ~ ";" if lintje.primary_color else "")
+    ~ (" --accent: " ~ lintje.accent_color ~ ";" if lintje.accent_color else "") -%}
 {#- The page answers for any address, so its links start at the site's root: Zensical's
     `base_url` is the path of `site_url` (`/lintje-zensical` on GitHub Pages), or `/`. -#}
 {%- set root = base_url if base_url is defined and base_url != "/" else "" -%}
 {%- set own_favicon = config.theme.favicon and config.theme.favicon != "assets/images/favicon.png" -%}
 {%- set favicon = config.theme.favicon if own_favicon else ("assets/lintje-zensical/favicon.svg" if lintje_theme == "rijksoverheid" else "") -%}
 <!doctype html>
-<html lang="{{ config.theme.language }}" data-theme="{{ lintje_theme }}" data-style-version="{{ style_version }}">
+<html lang="{{ config.theme.language }}" data-theme="{{ lintje_theme }}" data-style-version="{{ style_version }}"{% if colours %} style="{{ colours | trim | e }}"{% endif %}>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
