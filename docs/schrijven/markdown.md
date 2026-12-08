@@ -24,8 +24,12 @@ uit de extensies van Zensical.
 - Een punt met een lijst eronder
     - Een punt dieper
 
+Een genummerde lijst:
+
 1. Eerst dit
 2. Dan dat
+
+En een lijst met taken:
 
 - [x] Een taak die af is
 - [ ] Een taak die nog openstaat
