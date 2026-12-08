@@ -26,7 +26,7 @@ footer_links = [
 | `organisation` | die van het thema | Een andere naam bij het embleem, zoals die van een ministerie |
 | `byline` | geen | Een tweede regel onder die naam |
 | `emblem` | dat van het thema | Een ander embleem, als bestandsnaam uit de iconen van Lintje |
-| `primary_color` | die van het thema | Een eigen primaire kleur, zoals `"#39870c"`: het menu, de knoppen, de links |
+| `primary_color` | die van het thema | Een eigen primaire kleur, zoals `"#275937"`: het menu, de knoppen, de links |
 | `accent_color` | die van het thema | Een eigen accentkleur, zoals `"#ffb612"` |
 
 ## Het embleem
@@ -49,12 +49,14 @@ er vanzelf uit.
 ```toml
 [project.extra.lintje]
 theme = "rijksoverheid"
-primary_color = "#39870c"
+primary_color = "#275937"
 accent_color = "#ffb612"
 ```
 
-Op de primaire kleur staat witte tekst, en ze is de kleur van een link. Kies er dus een die
-minstens 4,5:1 haalt tegen wit; Lintje toetst een eigen kleur niet. Zie
+Op de primaire kleur staat witte tekst, en ze is de kleur van een link. Een link staat op de
+achtergrond van de pagina en op die van een melding, en die zijn iets donkerder dan wit. Kies
+dus een kleur die daar minstens 4,5:1 haalt: tegen wit is dat ruim 5,5:1. Lintje toetst een
+eigen kleur niet. Zie
 [het thema in Lintje](https://github.com/h11t-labs/lintje/blob/main/docs/guides/theming.md#het-thema).
 
 ## Wat Zensical al weet
