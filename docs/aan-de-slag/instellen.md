@@ -64,6 +64,8 @@ eigen kleur niet. Zie
 Een paar gewone instellingen van Zensical komen ook in beeld:
 
 - `site_description` staat bovenin de voet.
+- `site_author` staat als auteur in de `<head>` van elke pagina, en met `site_url` krijgt elke
+  pagina haar vaste adres (`canonical`).
 - `repo_url` staat als link naar de broncode in de voet.
 - `edit_uri` geeft elke pagina een potlood "Bewerk deze pagina" in de menubalk. Op een smal
   scherm, waar de menubalk inklapt, staat die link onder de tekst. Bij GitHub zet Zensical `edit/master/docs` als je niets opgeeft, dus noem je branch:

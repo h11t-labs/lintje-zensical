@@ -320,6 +320,16 @@ def test_menu_in_the_context_carries_no_front_matter(awkward: Path) -> None:
     assert [e["icon"] for e in entries if "icon" in e] == ["functioneel-home"]
 
 
+def test_author_and_address_reach_the_head(awkward: Path) -> None:
+    html = (awkward / "titel" / "index.html").read_text()
+    assert '<meta name="author" content="Auteur">' in html
+    canonical = re.search(r'<link rel="canonical" href="([^"]+)">', html)
+    assert canonical
+    assert canonical.group(1).replace("&#x2f;", "/") == (
+        "https://example.org/docs/titel/"
+    )
+
+
 def test_host_script_parses() -> None:
     node = shutil.which("node")
     if not node:

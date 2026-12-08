@@ -31,6 +31,15 @@
     {%- if description %}
     <meta name="description" content="{{ description | e }}">
     {%- endif %}
+    {%- if config.site_author %}
+    <meta name="author" content="{{ config.site_author | e }}">
+    {%- endif %}
+    {%- if page.canonical_url %}
+    <link rel="canonical" href="{{ page.canonical_url | e }}">
+    {%- endif %}
+    {%- if generator is defined %}
+    <meta name="generator" content="{{ generator | e }}">
+    {%- endif %}
     {#- A title from a heading comes escaped, one from the front matter as written: only `<` is
         left to take out of either. -#}
     <title>{% if page.title and not is_home %}{{ page.title | replace("<", "&lt;") }} — {% endif %}{{ config.site_name | e }}</title>
