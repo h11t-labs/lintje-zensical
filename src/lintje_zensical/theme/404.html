@@ -17,7 +17,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Pagina niet gevonden — {{ config.site_name }}</title>
+    <title>Pagina niet gevonden — {{ config.site_name | e }}</title>
     {%- if favicon %}
     <link rel="icon" href="{{ root }}/{{ favicon }}">
     {%- endif %}
@@ -43,7 +43,7 @@
   <body>
     <lintje-shell id="shell">
       <nav class="lintje-zensical-fallback" aria-label="Menu">
-        <a class="lintje-zensical-fallback__site" href="{{ root }}/">{{ config.site_name }}</a>
+        <a class="lintje-zensical-fallback__site" href="{{ root }}/">{{ config.site_name | e }}</a>
       </nav>
       <div class="lintje-zensical-page">
         <lintje-sub-nav class="lintje-zensical-page__nav" id="section-nav" hidden></lintje-sub-nav>
@@ -56,7 +56,7 @@
       </div>
       <lintje-footer slot="footer" id="footer"></lintje-footer>
     </lintje-shell>
-    <lintje-app-search id="search" label="Zoeken in {{ config.site_name }}"></lintje-app-search>
+    <lintje-app-search id="search" label="Zoeken in {{ config.site_name | e }}"></lintje-app-search>
     {#- The frame from the root: this page stands at any address. -#}
     <script type="application/json" id="lintje-zensical-context">
       {{ {

@@ -34,6 +34,16 @@ const root = document.documentElement
 /** A URL from Zensical (relative to the site's root) as a link from this page. */
 const link = (url) => `${context.base}/${url ?? ''}`.replace(/\/\.\//g, '/')
 
+// Zensical escapes a title it takes from a heading and leaves one from the front matter as
+// written: only the entities are undone, so both read the same.
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' }
+const text = (title) =>
+  String(title ?? '').replace(/&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|apos|nbsp));/gi, (_, dec, hex, name) =>
+    name ? ENTITIES[name.toLowerCase()] : String.fromCodePoint(dec ? Number(dec) : parseInt(hex, 16)),
+  )
+/** The words of a piece of HTML, read in a document of its own: nothing in it loads or runs. */
+const plain = (html) => new DOMParser().parseFromString(html ?? '', 'text/html').body.textContent ?? ''
+
 /* Mode: the reader's setting, kept in the browser ------------------------------------------ */
 
 const MODE_KEY = 'lintje-zensical-mode'
@@ -58,7 +68,7 @@ const iconOf = (item) =>
   firstPage(item).meta?.icon ?? (item.is_index ? 'functioneel-home' : 'op-kantoor-document-met-lijnen')
 // The bar holds the top level; a section opens its first page and lights up for every page in it.
 const navigation = context.nav.map((item) => ({
-  label: item.title,
+  label: text(item.title),
   href: link(firstPage(item).url),
   active: item.active,
   icon: iconOf(item),
@@ -97,7 +107,7 @@ const drawShell = () => {
     layout: lintje.layout ?? 'top',
     menu: localStorage.getItem(MENU_KEY) ?? 'pinned',
     navigation,
-    pageName: page.title,
+    pageName: text(page.title),
     search: true,
     view: { mode: modeSetting() },
   }
@@ -115,7 +125,7 @@ shell.addEventListener('lintje-view-change', (event) => {
 
 // The page's h1 is its title; the menu may give it a shorter name.
 const h1 = page.toc.length === 1 && page.toc[0].level === 1 ? page.toc[0] : null
-const title = h1?.title ?? page.title
+const title = text(h1?.title ?? page.title)
 
 // The start page opens with Lintje's hero; `hero` in its front matter may add one link onward.
 const hero = document.getElementById('hero')
@@ -175,10 +185,10 @@ const crumbs = document.getElementById('crumbs')
 const home = context.nav[0]
 if (crumbs && home) {
   crumbs.items = [
-    { label: home.title, href: link(home.url) },
+    { label: text(home.title), href: link(home.url) },
     // A section has no page of its own: its link opens its first page, as in the bar.
-    ...path.map((section) => ({ label: section.title, href: link(firstPage(section).url) })),
-    { label: page.title },
+    ...path.map((section) => ({ label: text(section.title), href: link(firstPage(section).url) })),
+    { label: text(page.title) },
   ]
 } else if (crumbs) {
   crumbs.hidden = true
@@ -189,7 +199,7 @@ if (crumbs && home) {
 // Loose pages stand in a group without a heading, a subsection in a group under its name; a
 // section deeper than that is a level that opens on the reader's path.
 const toSectionItem = (item) => ({
-  label: item.title,
+  label: text(item.title),
   href: link(firstPage(item).url),
   active: !isSection(item) && item.active,
   items: isSection(item) ? item.children.map(toSectionItem) : undefined,
@@ -199,11 +209,11 @@ const currentSection = path[0]
 if (currentSection) {
   const groups = []
   for (const item of currentSection.children) {
-    if (isSection(item)) groups.push({ label: item.title, items: item.children.map(toSectionItem) })
+    if (isSection(item)) groups.push({ label: text(item.title), items: item.children.map(toSectionItem) })
     else if (groups.length && groups.at(-1).label === undefined) groups.at(-1).items.push(toSectionItem(item))
     else groups.push({ items: [toSectionItem(item)] })
   }
-  sectionNav.label = currentSection.title
+  sectionNav.label = text(currentSection.title)
   sectionNav.groups = groups
 } else {
   sectionNav.hidden = true
@@ -213,7 +223,7 @@ if (currentSection) {
 
 const toc = document.getElementById('toc')
 const toItem = (entry) => ({
-  label: entry.title,
+  label: text(entry.title),
   href: entry.url,
   items: entry.children?.length ? entry.children.map(toItem) : undefined,
 })
@@ -255,7 +265,8 @@ const repository = context.repoUrl
 document.getElementById('footer').data = {
   tagline: context.siteDescription,
   links: [...(lintje.footer_links ?? []), ...repository],
-  note: context.copyright ?? 'Gemaakt met Zensical en Lintje',
+  // The foot's note is text: of a copyright written as HTML its words stay.
+  note: context.copyright ? plain(context.copyright).trim() : 'Gemaakt met Zensical en Lintje',
 }
 
 /* Search: Zensical's index, answered here ------------------------------------------------- */
@@ -266,7 +277,6 @@ const loadIndex = async () => {
   if (index) return index
   const response = await fetch(link('search.json'))
   const { items } = await response.json()
-  const plain = (html) => new DOMParser().parseFromString(html, 'text/html').body.textContent ?? ''
   index = items.map((item) => {
     const body = plain(item.text).replace(/\s+/g, ' ').trim()
     return { ...item, body, haystack: `${item.title} ${body}`.toLocaleLowerCase('nl') }
@@ -287,7 +297,7 @@ const snippet = (body, wanted) => {
 const answer = async (term) => {
   const wanted = term.trim().toLocaleLowerCase('nl')
   if (!wanted) {
-    return [{ label: 'Pagina’s', items: context.nav.flatMap(pagesOf).map((item) => ({ id: item.url, label: item.title, href: link(item.url) })) }]
+    return [{ label: 'Pagina’s', items: context.nav.flatMap(pagesOf).map((item) => ({ id: item.url, label: text(item.title), href: link(item.url) })) }]
   }
   const found = (await loadIndex()).filter((item) => item.haystack.includes(wanted))
   const inTitle = found.filter((item) => item.title.toLocaleLowerCase('nl').includes(wanted))
