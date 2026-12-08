@@ -371,10 +371,12 @@ for (const [n, block] of content.querySelectorAll('.highlight').entries()) {
 }
 
 // Tabs written with `===` become lintje-tabs, with each block slotted under its tab.
+const tabAddresses = new Map()
 for (const set of content.querySelectorAll('.tabbed-set')) {
+  const inputs = [...set.querySelectorAll(':scope > input')]
   const labels = [...set.querySelectorAll(':scope > .tabbed-labels > label')]
   const blocks = [...set.querySelectorAll(':scope > .tabbed-content > .tabbed-block')]
-  const checked = [...set.querySelectorAll(':scope > input')].findIndex((input) => input.checked)
+  const checked = inputs.findIndex((input) => input.checked)
   const tabs = document.createElement('lintje-tabs')
   tabs.label = 'Varianten'
   tabs.tabs = labels.map((label, index) => ({ value: `tab-${index}`, label: label.textContent.trim() }))
@@ -383,6 +385,18 @@ for (const set of content.querySelectorAll('.tabbed-set')) {
     block.slot = `tab-${index}`
     tabs.append(block)
   }
+  // The address of a tab (`#__tabbed_1_2`) keeps opening it.
+  for (const [index, input] of inputs.entries()) {
+    if (input.id) tabAddresses.set(input.id, { tabs, value: `tab-${index}` })
+  }
   tabs.addEventListener('lintje-tab-change', (event) => (tabs.value = event.detail.value))
   set.replaceWith(tabs)
 }
+const openAddressedTab = () => {
+  const addressed = tabAddresses.get(decodeURIComponent(location.hash.slice(1)))
+  if (!addressed) return
+  addressed.tabs.value = addressed.value
+  addressed.tabs.scrollIntoView({ block: 'start' })
+}
+addEventListener('hashchange', openAddressedTab)
+openAddressedTab()
