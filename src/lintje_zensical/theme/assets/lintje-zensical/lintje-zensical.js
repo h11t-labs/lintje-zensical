@@ -57,6 +57,33 @@ const applyMode = () => {
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyMode)
 
+// Lintje does not test an own colour. A link in it that is too light on the page is said where
+// the site's maker looks: the console.
+if (lintje.primary_color) {
+  const channels = (colour) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const pen = canvas.getContext('2d')
+    pen.fillStyle = colour
+    pen.fillRect(0, 0, 1, 1)
+    return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3)
+  }
+  const luminance = (colour) =>
+    channels(colour)
+      .map((channel) => channel / 255)
+      .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, channel, n) => sum + channel * [0.2126, 0.7152, 0.0722][n], 0)
+  const probe = document.createElement('span')
+  probe.style.color = 'var(--color-link)'
+  document.body.append(probe)
+  const [light, dark] = [luminance(getComputedStyle(probe).color), luminance(getComputedStyle(document.body).backgroundColor)].sort((a, b) => b - a)
+  probe.remove()
+  const ratio = (light + 0.05) / (dark + 0.05)
+  if (ratio < 4.5) {
+    console.warn(`lintje-zensical: primary_color ${lintje.primary_color} gives a link ${ratio.toFixed(2)}:1 on the page; text needs 4.5:1`)
+  }
+}
+
 /* The shell: the site's pages as its menu -------------------------------------------------- */
 
 /** A page and every page below it, flat: the shell's groups hold one level. */

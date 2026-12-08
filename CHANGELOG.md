@@ -9,6 +9,8 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
 - `hide` in de front matter van een pagina laat de pagina's van de sectie (`navigation`) of "Op
   deze pagina" (`toc`) weg.
+- Het thema meldt in de console van de browser een eigen `primary_color` die als link te licht
+  is op de pagina.
 
 ## [0.3.0] - 2026-12-08
 
