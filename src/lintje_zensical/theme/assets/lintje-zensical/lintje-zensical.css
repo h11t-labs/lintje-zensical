@@ -121,7 +121,7 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 }
 
 /* Tabs written with `===` work without script too: the radio before each label chooses the
-   block; the script turns them into lintje-tabs. */
+   block, up to twelve in a set; the script turns them into lintje-tabs. */
 .lintje-zensical-page__content .tabbed-set > input {
   position: absolute;
   opacity: 0;
@@ -129,7 +129,8 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 }
 .lintje-zensical-page__content .tabbed-labels {
   display: flex;
-  gap: var(--space-5);
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
   border-bottom: 1px solid var(--color-border-default);
 }
 .lintje-zensical-page__content .tabbed-labels > label {
@@ -145,7 +146,13 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(3):checked ~ .tabbed-content > .tabbed-block:nth-child(3),
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(4):checked ~ .tabbed-content > .tabbed-block:nth-child(4),
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(5):checked ~ .tabbed-content > .tabbed-block:nth-child(5),
-.lintje-zensical-page__content .tabbed-set > input:nth-of-type(6):checked ~ .tabbed-content > .tabbed-block:nth-child(6) {
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(6):checked ~ .tabbed-content > .tabbed-block:nth-child(6),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(7):checked ~ .tabbed-content > .tabbed-block:nth-child(7),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(8):checked ~ .tabbed-content > .tabbed-block:nth-child(8),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(9):checked ~ .tabbed-content > .tabbed-block:nth-child(9),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(10):checked ~ .tabbed-content > .tabbed-block:nth-child(10),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(11):checked ~ .tabbed-content > .tabbed-block:nth-child(11),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(12):checked ~ .tabbed-content > .tabbed-block:nth-child(12) {
   display: block;
 }
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(1):checked ~ .tabbed-labels > label:nth-child(1),
@@ -153,7 +160,13 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(3):checked ~ .tabbed-labels > label:nth-child(3),
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(4):checked ~ .tabbed-labels > label:nth-child(4),
 .lintje-zensical-page__content .tabbed-set > input:nth-of-type(5):checked ~ .tabbed-labels > label:nth-child(5),
-.lintje-zensical-page__content .tabbed-set > input:nth-of-type(6):checked ~ .tabbed-labels > label:nth-child(6) {
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(6):checked ~ .tabbed-labels > label:nth-child(6),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(7):checked ~ .tabbed-labels > label:nth-child(7),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(8):checked ~ .tabbed-labels > label:nth-child(8),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(9):checked ~ .tabbed-labels > label:nth-child(9),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(10):checked ~ .tabbed-labels > label:nth-child(10),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(11):checked ~ .tabbed-labels > label:nth-child(11),
+.lintje-zensical-page__content .tabbed-set > input:nth-of-type(12):checked ~ .tabbed-labels > label:nth-child(12) {
   font-weight: 700;
 }
 .lintje-zensical-page__content .tabbed-set > input:focus-visible ~ .tabbed-labels {
@@ -367,4 +380,6 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 }
 .lintje-zensical-page__content lintje-tabs {
   display: block;
+  /* A link to a tab lands under the bar that stays in view. */
+  scroll-margin-top: calc(var(--h-sticky) + var(--space-4));
 }
