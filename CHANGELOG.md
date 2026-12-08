@@ -12,6 +12,11 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 - Het thema meldt in de console van de browser een eigen `primary_color` die als link te licht
   is op de pagina.
 
+### Gewijzigd
+
+- Een codeblok of tabel is alleen nog een stap met Tab, en een gebied voor een schermlezer, als
+  hij opzij scrolt.
+
 ## [0.3.0] - 2026-12-08
 
 ### Toegevoegd

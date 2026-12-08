@@ -417,16 +417,12 @@ search.addEventListener('lintje-close', () => (search.open = false))
 
 /* The content: Lintje's own controls where Markdown writes its own -------------------------- */
 
-// A block that scrolls sideways gets a Tab stop, as lintje-prose gives it (WCAG 2.1.1). A table
-// can't scroll and still fill the column, so it scrolls in prose.css's wrapper, as in lintje-prose.
-// Each block has a name of its own: a screen reader lists them as regions.
+// A block that scrolls sideways gets a Tab stop (WCAG 2.1.1), and only while it scrolls: one
+// that fits is no stop and no region. A table can't scroll and still fill the column, so it
+// scrolls in prose.css's wrapper, as in lintje-prose. Each block has a name of its own: a screen
+// reader lists them as regions.
 const scrollers = { Codeblok: [], Tabel: [] }
-const scroller = (element, kind, name) => {
-  element.tabIndex = 0
-  element.setAttribute('role', 'region')
-  scrollers[kind].push([element, name])
-}
-// Code with line numbers is a table of its own (`highlighttable`): its wrapper is the one Tab stop.
+const scroller = (element, kind, name) => scrollers[kind].push([element, name])
 // A diagram written as a `mermaid` fence is drawn by the site's own script, not read as code.
 for (const block of content.querySelectorAll('pre:not(.mermaid)')) {
   if (block.closest('.highlighttable')) continue
@@ -437,13 +433,27 @@ for (const table of content.querySelectorAll('table')) {
   wrapper.className = 'lintje-prose__table'
   table.replaceWith(wrapper)
   wrapper.append(table)
+  // Code with line numbers is a table of its own (`highlighttable`): its wrapper is the one stop.
   if (table.classList.contains('highlighttable')) scroller(wrapper, 'Codeblok', table.querySelector('.filename')?.textContent.trim())
   else scroller(wrapper, 'Tabel', table.caption?.textContent.trim())
 }
+const names = new Map()
+const fit = (element) => {
+  if (element.scrollWidth > element.clientWidth) {
+    element.tabIndex = 0
+    element.setAttribute('role', 'region')
+    element.setAttribute('aria-label', names.get(element))
+  } else {
+    for (const attribute of ['tabindex', 'role', 'aria-label']) element.removeAttribute(attribute)
+  }
+}
+// The window, the font or a tab that opens changes what fits.
+const fitting = new ResizeObserver((entries) => entries.forEach((entry) => fit(entry.target)))
 for (const [kind, list] of Object.entries(scrollers)) {
   list.sort(([a], [b]) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
   for (const [n, [element, name]] of list.entries()) {
-    element.setAttribute('aria-label', name ? `${kind} ${name}` : list.length > 1 ? `${kind} ${n + 1}` : kind)
+    names.set(element, name ? `${kind} ${name}` : list.length > 1 ? `${kind} ${n + 1}` : kind)
+    fitting.observe(element)
   }
 }
 
