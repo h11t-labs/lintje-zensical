@@ -285,35 +285,68 @@ document.getElementById('footer').data = {
 /* Search: Zensical's index, answered here ------------------------------------------------- */
 
 const search = document.getElementById('search')
+const pages = nav.flatMap(pagesOf)
+
+// Letters without their accents and in lower case, one for one: a place found in the folded
+// text is the same place in the text itself.
+const fold = (value) =>
+  [...value.normalize('NFC')]
+    .map((letter) => {
+      const bare = letter.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('nl')
+      return bare.length === letter.length ? bare : letter
+    })
+    .join('')
+
 let index = null
 const loadIndex = async () => {
   if (index) return index
-  const response = await fetch(link('search.json'))
-  const { items } = await response.json()
+  let items
+  try {
+    const response = await fetch(link('search.json'))
+    if (!response.ok) throw new Error(`${response.status}`)
+    items = (await response.json()).items
+  } catch (error) {
+    // Without the index the search still finds a page by its name.
+    console.warn(`lintje-zensical: no search index (${error.message}); searching page titles only`)
+    items = pages.map((item) => ({ location: item.url, title: item.title, text: '', path: [] }))
+  }
   index = items.map((item) => {
-    const body = plain(item.text).replace(/\s+/g, ' ').trim()
-    return { ...item, body, haystack: `${item.title} ${body}`.toLocaleLowerCase('nl') }
+    const title = text(item.title)
+    const body = plain(item.text).replace(/\s+/g, ' ').trim().normalize('NFC')
+    return {
+      location: item.location,
+      title,
+      body,
+      trail: (item.path ?? []).map(text).join(' › '),
+      foldedTitle: fold(title),
+      foldedBody: fold(body),
+    }
   })
   return index
 }
 
-/** The words around the first place the term stands in the text, cut at whole words. */
-const snippet = (body, wanted) => {
-  const at = body.toLocaleLowerCase('nl').indexOf(wanted)
-  if (at < 0) return body.length > 160 ? `${body.slice(0, body.lastIndexOf(' ', 160))} …` : body || undefined
+/** The words around the first place a term stands in the text, cut at whole words. */
+const snippet = (item, words) => {
+  const { body, foldedBody } = item
+  const places = words.map((word) => foldedBody.indexOf(word)).filter((at) => at >= 0)
+  if (!places.length) return body.length > 160 ? `${body.slice(0, body.lastIndexOf(' ', 160))} …` : body || undefined
+  const at = Math.min(...places)
   const start = at > 60 ? body.indexOf(' ', at - 60) + 1 : 0
   const end = body.length > at + 120 ? body.lastIndexOf(' ', at + 120) : body.length
   return `${start ? '… ' : ''}${body.slice(start, end)}${end < body.length ? ' …' : ''}`
 }
 
-/** Without a term the site's pages; with one the pages and sections that hold it, titles first. */
+/** Without a term the site's pages; with one the pages and sections that hold every word of it,
+    with or without accents, titles first. */
 const answer = async (term) => {
-  const wanted = term.trim().toLocaleLowerCase('nl')
-  if (!wanted) {
-    return [{ label: 'Pagina’s', items: nav.flatMap(pagesOf).map((item) => ({ id: item.url, label: text(item.title), href: link(item.url) })) }]
+  const words = fold(term).split(/\s+/).filter(Boolean)
+  if (!words.length) {
+    return [{ label: 'Pagina’s', items: pages.map((item) => ({ id: item.url, label: text(item.title), href: link(item.url) })) }]
   }
-  const found = (await loadIndex()).filter((item) => item.haystack.includes(wanted))
-  const inTitle = found.filter((item) => item.title.toLocaleLowerCase('nl').includes(wanted))
+  const found = (await loadIndex()).filter((item) =>
+    words.every((word) => item.foldedTitle.includes(word) || item.foldedBody.includes(word)),
+  )
+  const inTitle = found.filter((item) => words.every((word) => item.foldedTitle.includes(word)))
   const rest = found.filter((item) => !inTitle.includes(item))
   return [
     {
@@ -321,8 +354,8 @@ const answer = async (term) => {
       items: [...inTitle, ...rest].slice(0, 20).map((item) => ({
         id: item.location,
         label: item.title,
-        description: snippet(item.body, wanted),
-        meta: item.path.join(' › '),
+        description: snippet(item, words),
+        meta: item.trail,
         href: link(item.location),
       })),
     },
@@ -339,10 +372,17 @@ shell.addEventListener('lintje-search-open', openSearch)
 document.addEventListener('lintje-open', (event) => {
   if (event.target === search) openSearch()
 })
+let asked = 0
 search.addEventListener('lintje-search', async (event) => {
+  const mine = ++asked
   search.loading = true
-  search.groups = await answer(event.detail.query)
-  search.loading = false
+  try {
+    const groups = await answer(event.detail.query)
+    // An answer that comes after a later question is left out.
+    if (mine === asked) search.groups = groups
+  } finally {
+    if (mine === asked) search.loading = false
+  }
 })
 search.addEventListener('lintje-close', () => (search.open = false))
 

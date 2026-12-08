@@ -91,7 +91,9 @@ hero:
   href: aan-de-slag/
 ```
 
-Bij zoeken staat onder elke pagina een stukje tekst waarin de term voorkomt.
+Zoeken vindt de pagina's en de delen waarin elk woord van je vraag staat, met of zonder
+accenten: "kopieren" vindt ook "kopiëren". Onder elk resultaat staat een stukje tekst waarin
+een woord voorkomt.
 
 ## Het menu
 
