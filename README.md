@@ -103,7 +103,7 @@ footer_links = [
 | `organisation` | die van het thema | Een andere naam naast het embleem, zoals die van een ministerie |
 | `byline` | geen | Een tweede regel onder die naam |
 | `emblem` | dat van het thema | Een ander embleem, als bestandsnaam uit de iconen van Lintje |
-| `primary_color` | die van het thema | Een eigen primaire kleur, zoals `"#39870c"`: het menu, de knoppen, de links |
+| `primary_color` | die van het thema | Een eigen primaire kleur, zoals `"#275937"`: het menu, de knoppen, de links. Kies er een die minstens 4,5:1 haalt op de achtergrond van de pagina |
 | `accent_color` | die van het thema | Een eigen accentkleur, zoals `"#ffb612"` |
 
 > [!IMPORTANT]
