@@ -14,10 +14,7 @@
 {%- set own_favicon = config.theme.favicon and config.theme.favicon != "assets/images/favicon.png" -%}
 {%- set favicon = config.theme.favicon if own_favicon else ("assets/lintje-zensical/favicon.svg" if lintje_theme == "rijksoverheid" else "") -%}
 {%- set description = page.meta.description if page.meta.description is defined else config.site_description -%}
-{#- Where a menu entry leads: a page, or the first page of a section. -#}
-{%- macro first_url(item) -%}
-  {%- if item.url is not none -%}{{ item.url }}{%- else -%}{{ first_url(item.children[0]) }}{%- endif -%}
-{%- endmacro -%}
+{%- from "partials/lintje-zensical.html" import first_url, nav_json -%}
 {%- macro fallback_items(items) -%}
   {%- for item in items %}
           <li><a href="{{ first_url(item) | url }}"{% if item.active and not item.children %} aria-current="page"{% endif %}>{{ item.title | replace("<", "&lt;") }}</a>
@@ -86,25 +83,27 @@
     <lintje-app-search id="search" label="Zoeken in {{ config.site_name | e }}"></lintje-app-search>
     {#- What the host script composes the frame from. -#}
     <script type="application/json" id="lintje-zensical-context">
-      {{ {
-        "base": base_url,
-        "siteName": config.site_name,
-        "siteDescription": config.site_description,
-        "repoUrl": config.repo_url,
-        "repoName": config.repo_name,
-        "copyright": config.copyright,
-        "lintje": lintje,
-        "lintjeTheme": lintje_theme,
-        "nav": nav.items,
-        "page": {
+      {
+        "site": {{ {
+          "base": base_url,
+          "siteName": config.site_name,
+          "siteDescription": config.site_description,
+          "repoUrl": config.repo_url,
+          "repoName": config.repo_name,
+          "copyright": config.copyright,
+          "lintje": lintje,
+          "lintjeTheme": lintje_theme
+        } | tojson }},
+        "nav": {{ nav_json(nav.items) }},
+        "page": {{ {
           "title": page.title,
           "url": page.url,
           "meta": page.meta,
           "toc": page.toc,
           "isHomepage": is_home,
           "editUrl": page.edit_url
-        }
-      } | tojson }}
+        } | tojson }}
+      }
     </script>
   </body>
 </html>

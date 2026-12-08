@@ -145,7 +145,7 @@ def test_not_found_page_loads_its_files(site: Path) -> None:
     # In the site's frame, with the menu built from the root.
     assert "<lintje-shell" in html
     context = context_of(html)
-    assert context["base"] == "/lintje-zensical"
+    assert context["site"]["base"] == "/lintje-zensical"
     assert context["nav"]
     for path in paths:
         assert (site / path).is_file(), path
@@ -196,11 +196,11 @@ def test_a_site_without_settings_gets_lintjes_defaults(tmp_path: Path) -> None:
     site = build(tmp_path)
     html = (site / "index.html").read_text()
     assert 'data-theme="rijksoverheid" data-style-version="classic"' in html
-    assert context_of(html)["lintjeTheme"] == "rijksoverheid"
+    assert context_of(html)["site"]["lintjeTheme"] == "rijksoverheid"
     # Without `site_url` the page for a missing address starts at the domain's root.
     not_found = (site / "404.html").read_text()
     assert 'src="/assets/lintje-zensical/lintje-zensical.js"' in not_found
-    assert context_of(not_found)["base"] == ""
+    assert context_of(not_found)["site"]["base"] == ""
     assert '<link rel="icon" href="./assets/lintje-zensical/favicon.svg">' in html
 
 
@@ -289,7 +289,7 @@ def test_names_with_html_characters_stay_text(awkward: Path) -> None:
         assert 'label="Zoeken in Docs &quot;A&amp;B&quot; &lt;test&gt;"' in html
         assert "Docs &quot;A&amp;B&quot; &lt;test&gt;</title>" in html
         assert "&amp;amp;" not in html
-        assert context_of(html)["siteName"] == 'Docs "A&B" <test>'
+        assert context_of(html)["site"]["siteName"] == 'Docs "A&B" <test>'
     home = (awkward / "index.html").read_text()
     assert (
         '<meta name="description" content="Een &quot;beschrijving&quot; met '
@@ -303,6 +303,21 @@ def test_names_with_html_characters_stay_text(awkward: Path) -> None:
     # A title from the front matter comes as written; no tag of it reaches the page.
     assert "<meer>" not in titled.split("<body>")[1].split("<script")[0]
     assert '<title>Titel met "tekens" & &lt;meer> — ' in titled
+
+
+def test_menu_in_the_context_carries_no_front_matter(awkward: Path) -> None:
+    allowed = {"title", "url", "active", "is_index", "icon", "children"}
+
+    def walk(items: list[dict]) -> list[dict]:
+        return [
+            entry for item in items for entry in (item, *walk(item.get("children", [])))
+        ]
+
+    entries = walk(context_of((awkward / "index.html").read_text())["nav"])
+    assert len(entries) >= 4
+    for entry in entries:
+        assert set(entry) <= allowed, entry
+    assert [e["icon"] for e in entries if "icon" in e] == ["functioneel-home"]
 
 
 def test_host_script_parses() -> None:
