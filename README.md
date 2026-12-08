@@ -118,6 +118,7 @@ Een paar gewone instellingen van Zensical komen ook in beeld:
 | --- | --- |
 | `site_url` | Het adres van de site; staat ze in een submap, zoals op GitHub Pages, dan vindt de pagina "niet gevonden" haar bestanden daar |
 | `site_description` | Bovenin de voet |
+| `site_author` | De auteur in de `<head>` van elke pagina |
 | `repo_url` | Een link naar de broncode in de voet |
 | `edit_uri` | Een potlood "Bewerk deze pagina" in de menubalk, en de link onder de tekst. Bij GitHub zet Zensical `edit/master/docs` als je niets opgeeft, dus noem je branch: `edit_uri = "edit/main/docs/"` |
 | `copyright` | Rechtsonder in de voet, als tekst |
