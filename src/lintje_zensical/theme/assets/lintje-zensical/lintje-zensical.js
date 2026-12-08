@@ -94,13 +94,17 @@ const firstPage = (item) => (isSection(item) ? pagesOf(item)[0] : item)
 // The narrow menu shows only icons: a page names its own with `icon` in its front matter.
 const iconOf = (item) =>
   firstPage(item).icon ?? (item.is_index ? 'functioneel-home' : 'op-kantoor-document-met-lijnen')
-// The bar holds the top level; a section opens its first page and lights up for every page in it.
-const navigation = nav.map((item) => ({
-  label: text(item.title),
-  href: link(firstPage(item).url),
-  active: item.active,
-  icon: iconOf(item),
-}))
+const side = lintje.layout === 'side'
+// In the bar a section opens its pages as a submenu; one page needs none. The side menu holds
+// one level: there a section opens its first page and its pages stand beside the text.
+const navigation = nav.map((item) =>
+  !side && pagesOf(item).length > 1
+    ? {
+        label: text(item.title),
+        links: pagesOf(item).map((page) => ({ label: text(page.title), href: link(page.url), active: page.active })),
+      }
+    : { label: text(item.title), href: link(firstPage(item).url), active: item.active, icon: iconOf(item) },
+)
 
 /** The sections from the top down to the page: Zensical marks each one on the path `active`. */
 const path = []
@@ -246,7 +250,7 @@ const toSectionItem = (item) => ({
 })
 const sectionNav = document.getElementById('section-nav')
 const currentSection = path[0]
-if (currentSection && !hidden.includes('navigation')) {
+if (side && currentSection && !hidden.includes('navigation')) {
   const groups = []
   for (const item of currentSection.children) {
     if (isSection(item)) groups.push({ label: text(item.title), items: item.children.map(toSectionItem) })

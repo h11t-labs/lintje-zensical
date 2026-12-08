@@ -11,7 +11,7 @@ levert de pagina's en de inhoud.
 | --- | --- |
 | Menubalk, zoeken en weergave | `lintje-shell` |
 | Titel, kruimelpad en de regel eronder | `lintje-page-header`, `lintje-breadcrumbs` |
-| De pagina's van een sectie | `lintje-sub-nav` |
+| De pagina's van een sectie | Het submenu van `lintje-shell`; met `layout = "side"` `lintje-sub-nav` |
 | Op deze pagina | `lintje-sub-nav` met `expanded` |
 | Voet | `lintje-footer` |
 | Zoeken | `lintje-app-search` |

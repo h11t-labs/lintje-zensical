@@ -110,8 +110,8 @@ In de front matter van een pagina:
 - `description` staat als regel onder de titel, en in de `<meta name="description">` van de pagina.
 - `icon` is het icoon van de pagina in het smalle zijmenu, als bestandsnaam uit de iconen van
   Lintje (`functioneel-home`).
-- `hide` laat een lijst naast de tekst weg: `navigation` de pagina's van de sectie, `toc` "Op
-  deze pagina".
+- `hide` laat een lijst naast de tekst weg: `toc` "Op deze pagina", `navigation` de pagina's van
+  de sectie, die er met `layout = "side"` staan.
 
 ```yaml
 hide:
@@ -133,5 +133,9 @@ een woord voorkomt.
 
 ## Het menu
 
-Het bovenste niveau van `nav` staat in de menubalk. Een sectie daarin opent zijn eerste pagina,
-en de pagina's van de sectie staan dan links naast de tekst, tot drie niveaus diep.
+Het bovenste niveau van `nav` staat in de menubalk. Een sectie daarin opent haar pagina's als
+submenu onder de balk; een sectie met één pagina is een gewone link. Staat er in een sectie nog
+een sectie, dan staan ook die pagina's in dat ene submenu.
+
+Met `layout = "side"` heeft het menu één niveau. Een sectie opent daar haar eerste pagina, en
+haar pagina's staan links naast de tekst, tot drie niveaus diep.

@@ -17,7 +17,8 @@ het thema, de huisstijl en de modus die je kiest.
 ## Wat je krijgt
 
 - De logobalk met het embleem van je organisatie, en een menubalk met de secties van je site.
-- Per sectie haar pagina's naast de tekst, en "Op deze pagina" met de koppen van de pagina.
+  Een sectie opent haar pagina's als submenu.
+- "Op deze pagina" naast de tekst, met de koppen van de pagina.
 - Een kopband met het kruimelpad, een potlood in de menubalk om de pagina te bewerken, en de
   datum van de laatste wijziging onder de tekst.
 - Zoeken over de hele site, en een voet met je eigen links.

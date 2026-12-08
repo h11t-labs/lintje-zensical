@@ -19,7 +19,8 @@ a {
 
 /* Below 1024 px all three stand under each other, in the order Tab reaches them; below 768 px
    each list is a button. From 1024 px the section's pages stand beside the text, from 1280 px
-   "Op deze pagina" too. A page without one of the lists closes its column. */
+   "Op deze pagina" too. A page without one of the lists closes its column: the section's pages
+   are a list only beside the side menu, under the bar they are its submenu. */
 .lintje-zensical-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
