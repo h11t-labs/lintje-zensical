@@ -56,7 +56,7 @@ accent_color = "#ffb612"
 Op de primaire kleur staat witte tekst, en ze is de kleur van een link. Een link staat op de
 achtergrond van de pagina en op die van een melding, en die zijn iets donkerder dan wit. Kies
 dus een kleur die daar minstens 4,5:1 haalt: tegen wit is dat ruim 5,5:1. Lintje toetst een
-eigen kleur niet. Zie
+eigen kleur niet; het thema meldt een te lichte kleur in de console van de browser. Zie
 [het thema in Lintje](https://github.com/h11t-labs/lintje/blob/main/docs/guides/theming.md#het-thema).
 
 ## Wat Zensical al weet
@@ -110,6 +110,13 @@ In de front matter van een pagina:
 - `description` staat als regel onder de titel, en in de `<meta name="description">` van de pagina.
 - `icon` is het icoon van de pagina in het smalle zijmenu, als bestandsnaam uit de iconen van
   Lintje (`functioneel-home`).
+- `hide` laat een lijst naast de tekst weg: `navigation` de pagina's van de sectie, `toc` "Op
+  deze pagina".
+
+```yaml
+hide:
+  - toc
+```
 
 De startpagina opent met een hero, met de titel en de `description` van de pagina. Met `hero`
 in haar front matter krijgt hij een link verder, naar een pagina van de site of een ander adres:

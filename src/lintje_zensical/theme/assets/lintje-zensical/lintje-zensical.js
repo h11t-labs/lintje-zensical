@@ -57,6 +57,33 @@ const applyMode = () => {
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyMode)
 
+// Lintje does not test an own colour. A link in it that is too light on the page is said where
+// the site's maker looks: the console.
+if (lintje.primary_color) {
+  const channels = (colour) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const pen = canvas.getContext('2d')
+    pen.fillStyle = colour
+    pen.fillRect(0, 0, 1, 1)
+    return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3)
+  }
+  const luminance = (colour) =>
+    channels(colour)
+      .map((channel) => channel / 255)
+      .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, channel, n) => sum + channel * [0.2126, 0.7152, 0.0722][n], 0)
+  const probe = document.createElement('span')
+  probe.style.color = 'var(--color-link)'
+  document.body.append(probe)
+  const [light, dark] = [luminance(getComputedStyle(probe).color), luminance(getComputedStyle(document.body).backgroundColor)].sort((a, b) => b - a)
+  probe.remove()
+  const ratio = (light + 0.05) / (dark + 0.05)
+  if (ratio < 4.5) {
+    console.warn(`lintje-zensical: primary_color ${lintje.primary_color} gives a link ${ratio.toFixed(2)}:1 on the page; text needs 4.5:1`)
+  }
+}
+
 /* The shell: the site's pages as its menu -------------------------------------------------- */
 
 /** A page and every page below it, flat: the shell's groups hold one level. */
@@ -209,6 +236,8 @@ if (crumbs && here !== link(site.home)) {
 
 // Loose pages stand in a group without a heading, a subsection in a group under its name; a
 // section deeper than that is a level that opens on the reader's path.
+// `hide` in the front matter leaves a list out, as in Zensical's own theme.
+const hidden = [page.meta?.hide ?? []].flat()
 const toSectionItem = (item) => ({
   label: text(item.title),
   href: link(firstPage(item).url),
@@ -217,7 +246,7 @@ const toSectionItem = (item) => ({
 })
 const sectionNav = document.getElementById('section-nav')
 const currentSection = path[0]
-if (currentSection) {
+if (currentSection && !hidden.includes('navigation')) {
   const groups = []
   for (const item of currentSection.children) {
     if (isSection(item)) groups.push({ label: text(item.title), items: item.children.map(toSectionItem) })
@@ -240,7 +269,7 @@ const toItem = (entry) => ({
 })
 // The h1 is the page header's title; the list starts at the sections under it.
 const headings = h1 ? [...h1.children, ...page.toc.filter((entry) => entry !== h1)] : page.toc
-if (headings.length) {
+if (headings.length && !hidden.includes('toc')) {
   toc.groups = [{ label: 'Op deze pagina', items: headings.map(toItem) }]
   followHeadings(headings)
 } else {
@@ -388,16 +417,12 @@ search.addEventListener('lintje-close', () => (search.open = false))
 
 /* The content: Lintje's own controls where Markdown writes its own -------------------------- */
 
-// A block that scrolls sideways gets a Tab stop, as lintje-prose gives it (WCAG 2.1.1). A table
-// can't scroll and still fill the column, so it scrolls in prose.css's wrapper, as in lintje-prose.
-// Each block has a name of its own: a screen reader lists them as regions.
+// A block that scrolls sideways gets a Tab stop (WCAG 2.1.1), and only while it scrolls: one
+// that fits is no stop and no region. A table can't scroll and still fill the column, so it
+// scrolls in prose.css's wrapper, as in lintje-prose. Each block has a name of its own: a screen
+// reader lists them as regions.
 const scrollers = { Codeblok: [], Tabel: [] }
-const scroller = (element, kind, name) => {
-  element.tabIndex = 0
-  element.setAttribute('role', 'region')
-  scrollers[kind].push([element, name])
-}
-// Code with line numbers is a table of its own (`highlighttable`): its wrapper is the one Tab stop.
+const scroller = (element, kind, name) => scrollers[kind].push([element, name])
 // A diagram written as a `mermaid` fence is drawn by the site's own script, not read as code.
 for (const block of content.querySelectorAll('pre:not(.mermaid)')) {
   if (block.closest('.highlighttable')) continue
@@ -408,13 +433,27 @@ for (const table of content.querySelectorAll('table')) {
   wrapper.className = 'lintje-prose__table'
   table.replaceWith(wrapper)
   wrapper.append(table)
+  // Code with line numbers is a table of its own (`highlighttable`): its wrapper is the one stop.
   if (table.classList.contains('highlighttable')) scroller(wrapper, 'Codeblok', table.querySelector('.filename')?.textContent.trim())
   else scroller(wrapper, 'Tabel', table.caption?.textContent.trim())
 }
+const names = new Map()
+const fit = (element) => {
+  if (element.scrollWidth > element.clientWidth) {
+    element.tabIndex = 0
+    element.setAttribute('role', 'region')
+    element.setAttribute('aria-label', names.get(element))
+  } else {
+    for (const attribute of ['tabindex', 'role', 'aria-label']) element.removeAttribute(attribute)
+  }
+}
+// The window, the font or a tab that opens changes what fits.
+const fitting = new ResizeObserver((entries) => entries.forEach((entry) => fit(entry.target)))
 for (const [kind, list] of Object.entries(scrollers)) {
   list.sort(([a], [b]) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
   for (const [n, [element, name]] of list.entries()) {
-    element.setAttribute('aria-label', name ? `${kind} ${name}` : list.length > 1 ? `${kind} ${n + 1}` : kind)
+    names.set(element, name ? `${kind} ${name}` : list.length > 1 ? `${kind} ${n + 1}` : kind)
+    fitting.observe(element)
   }
 }
 
