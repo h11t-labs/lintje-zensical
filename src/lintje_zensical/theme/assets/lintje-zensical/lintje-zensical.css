@@ -247,6 +247,73 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 .lintje-zensical-page__content .highlight:has(.filename) > lintje-copy-button {
   top: 0;
 }
+/* The anchor of a code line is where a link to the line lands, not a link: out of the Tab order. */
+.lintje-zensical-page__content .highlight a[id^='__codelineno']:empty {
+  visibility: hidden;
+}
+/* A marked line is marked over the block's whole width. */
+.lintje-zensical-page__content .highlight .hll {
+  display: block;
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+}
+
+/* Code with line numbers is a table: one block with the numbers in a quiet column, which stays
+   in place while the code scrolls. The table's wrapper scrolls and carries the frame. */
+.lintje-zensical-page__content .lintje-prose__table:has(> .highlighttable) {
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-subtle);
+}
+.lintje-zensical-page__content .highlighttable {
+  border-collapse: separate;
+  border-spacing: 0;
+  font: inherit;
+}
+.lintje-zensical-page__content .highlighttable :is(th, td) {
+  padding: 0;
+  border: 0;
+  vertical-align: top;
+}
+.lintje-zensical-page__content .highlighttable th.filename {
+  display: table-cell;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+}
+.lintje-zensical-page__content .highlighttable span.filename {
+  border: 0;
+  border-bottom: 1px solid var(--color-border-default);
+  background: none;
+}
+.lintje-zensical-page__content .highlighttable pre {
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.lintje-zensical-page__content .highlighttable .linenos {
+  position: sticky;
+  left: 0;
+  width: 1%;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  text-align: right;
+  user-select: none;
+}
+.lintje-zensical-page__content .highlighttable .linenos pre {
+  padding-right: var(--space-2);
+}
+.lintje-zensical-page__content .highlighttable .linenos a {
+  color: inherit;
+  text-decoration: none;
+}
+.lintje-zensical-page__content .highlighttable .code pre {
+  padding-left: var(--space-2);
+}
+.lintje-zensical-page__content .highlighttable .code .hll {
+  margin-left: calc(-1 * var(--space-2));
+  padding-left: var(--space-2);
+}
 /* Syntax in text colours only, so every part reaches 4.5:1 in both modes. */
 .lintje-zensical-page__content .highlight :is(.k, .kd, .kn, .kr, .kt, .ow, .nt) { color: var(--color-link); }
 .lintje-zensical-page__content .highlight :is(.s, .s1, .s2, .sb, .sh, .sd, .se, .si, .sr) { color: var(--color-success-text); }
