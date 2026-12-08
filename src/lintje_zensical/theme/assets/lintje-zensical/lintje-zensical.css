@@ -320,6 +320,23 @@ html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__co
 }
 .lintje-zensical-page__content summary { cursor: pointer; list-style: none; }
 .lintje-zensical-page__content summary::-webkit-details-marker { display: none; }
+/* What opens shows it, as Lintje's expander does: the arrow at the end, turned while open. */
+.lintje-zensical-page__content summary::after {
+  content: '';
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: auto;
+  background: var(--color-text-primary);
+  mask: url('../lintje/icons/functioneel-delta-omlaag.svg') center / contain no-repeat;
+}
+.lintje-zensical-page__content details[open] > summary::after {
+  rotate: 180deg;
+}
+.lintje-zensical-page__content summary:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
 /* The text under the title stands on the title's word, not under the icon. */
 .lintje-zensical-page__content :is(.admonition, details) > :not(.admonition-title, summary) {
   margin-left: calc(1.25rem + var(--space-3));
