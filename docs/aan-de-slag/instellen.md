@@ -110,6 +110,13 @@ In de front matter van een pagina:
 - `description` staat als regel onder de titel, en in de `<meta name="description">` van de pagina.
 - `icon` is het icoon van de pagina in het smalle zijmenu, als bestandsnaam uit de iconen van
   Lintje (`functioneel-home`).
+- `hide` laat een lijst naast de tekst weg: `navigation` de pagina's van de sectie, `toc` "Op
+  deze pagina".
+
+```yaml
+hide:
+  - toc
+```
 
 De startpagina opent met een hero, met de titel en de `description` van de pagina. Met `hero`
 in haar front matter krijgt hij een link verder, naar een pagina van de site of een ander adres:

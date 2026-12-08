@@ -3,6 +3,13 @@
 De wijzigingen per versie, in de vorm van [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/).
 De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [Unreleased]
+
+### Toegevoegd
+
+- `hide` in de front matter van een pagina laat de pagina's van de sectie (`navigation`) of "Op
+  deze pagina" (`toc`) weg.
+
 ## [0.3.0] - 2026-12-08
 
 ### Toegevoegd

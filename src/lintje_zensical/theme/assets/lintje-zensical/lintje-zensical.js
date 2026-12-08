@@ -209,6 +209,8 @@ if (crumbs && here !== link(site.home)) {
 
 // Loose pages stand in a group without a heading, a subsection in a group under its name; a
 // section deeper than that is a level that opens on the reader's path.
+// `hide` in the front matter leaves a list out, as in Zensical's own theme.
+const hidden = [page.meta?.hide ?? []].flat()
 const toSectionItem = (item) => ({
   label: text(item.title),
   href: link(firstPage(item).url),
@@ -217,7 +219,7 @@ const toSectionItem = (item) => ({
 })
 const sectionNav = document.getElementById('section-nav')
 const currentSection = path[0]
-if (currentSection) {
+if (currentSection && !hidden.includes('navigation')) {
   const groups = []
   for (const item of currentSection.children) {
     if (isSection(item)) groups.push({ label: text(item.title), items: item.children.map(toSectionItem) })
@@ -240,7 +242,7 @@ const toItem = (entry) => ({
 })
 // The h1 is the page header's title; the list starts at the sections under it.
 const headings = h1 ? [...h1.children, ...page.toc.filter((entry) => entry !== h1)] : page.toc
-if (headings.length) {
+if (headings.length && !hidden.includes('toc')) {
   toc.groups = [{ label: 'Op deze pagina', items: headings.map(toItem) }]
   followHeadings(headings)
 } else {
