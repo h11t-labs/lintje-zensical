@@ -339,21 +339,32 @@ const content = document.querySelector('.lintje-zensical-page__content')
 
 // A block that scrolls sideways gets a Tab stop, as lintje-prose gives it (WCAG 2.1.1). A table
 // can't scroll and still fill the column, so it scrolls in prose.css's wrapper, as in lintje-prose.
-const scroller = (element, label) => {
+// Each block has a name of its own: a screen reader lists them as regions.
+const scrollers = { Codeblok: [], Tabel: [] }
+const scroller = (element, kind, name) => {
   element.tabIndex = 0
   element.setAttribute('role', 'region')
-  element.setAttribute('aria-label', label)
+  scrollers[kind].push([element, name])
 }
 // Code with line numbers is a table of its own (`highlighttable`): its wrapper is the one Tab stop.
-for (const block of content.querySelectorAll('pre')) {
-  if (!block.closest('.highlighttable')) scroller(block, 'Codeblok')
+// A diagram written as a `mermaid` fence is drawn by the site's own script, not read as code.
+for (const block of content.querySelectorAll('pre:not(.mermaid)')) {
+  if (block.closest('.highlighttable')) continue
+  scroller(block, 'Codeblok', block.closest('.highlight')?.querySelector('.filename')?.textContent.trim())
 }
 for (const table of content.querySelectorAll('table')) {
   const wrapper = document.createElement('div')
   wrapper.className = 'lintje-prose__table'
   table.replaceWith(wrapper)
   wrapper.append(table)
-  scroller(wrapper, table.classList.contains('highlighttable') ? 'Codeblok' : 'Tabel')
+  if (table.classList.contains('highlighttable')) scroller(wrapper, 'Codeblok', table.querySelector('.filename')?.textContent.trim())
+  else scroller(wrapper, 'Tabel', table.caption?.textContent.trim())
+}
+for (const [kind, list] of Object.entries(scrollers)) {
+  list.sort(([a], [b]) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+  for (const [n, [element, name]] of list.entries()) {
+    element.setAttribute('aria-label', name ? `${kind} ${name}` : list.length > 1 ? `${kind} ${n + 1}` : kind)
+  }
 }
 
 // The line numbers beside a block are no links: a block of three lines is not three Tab stops,
