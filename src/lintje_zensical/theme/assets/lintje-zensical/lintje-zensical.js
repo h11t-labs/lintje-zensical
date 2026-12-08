@@ -356,6 +356,13 @@ for (const table of content.querySelectorAll('table')) {
   scroller(wrapper, table.classList.contains('highlighttable') ? 'Codeblok' : 'Tabel')
 }
 
+// The line numbers beside a block are no links: a block of three lines is not three Tab stops,
+// and a screen reader reads the code, not the numbers before it.
+for (const numbers of content.querySelectorAll('.highlighttable .linenos')) {
+  numbers.setAttribute('aria-hidden', 'true')
+  for (const anchor of numbers.querySelectorAll('a')) anchor.replaceWith(anchor.textContent)
+}
+
 // A code block gets Lintje's copy button in its corner.
 for (const [n, block] of content.querySelectorAll('.highlight').entries()) {
   const code = block.querySelector('pre > code')
