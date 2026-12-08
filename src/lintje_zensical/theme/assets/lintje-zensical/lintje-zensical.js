@@ -103,7 +103,7 @@ const drawShell = () => {
   shell.data = {
     name: site.siteName,
     emblem,
-    home: link(''),
+    home: link(site.home),
     layout: lintje.layout ?? 'top',
     menu: localStorage.getItem(MENU_KEY) ?? 'pinned',
     navigation,
@@ -182,12 +182,17 @@ if (facts.length) {
 }
 
 const crumbs = document.getElementById('crumbs')
-const home = nav[0]
-if (crumbs && home) {
+const here = link(page.url)
+const start = nav.flatMap(pagesOf).find((item) => item.url === site.home)
+if (crumbs && here !== link(site.home)) {
   crumbs.items = [
-    { label: text(home.title), href: link(home.url) },
-    // A section has no page of its own: its link opens its first page, as in the bar.
-    ...path.map((section) => ({ label: text(section.title), href: link(firstPage(section).url) })),
+    { label: text(start?.title ?? site.siteName), href: link(site.home) },
+    // A section has no page of its own: its link opens its first page, as in the bar. On that
+    // page itself the section is only a name: a link to the page the reader is on leads nowhere.
+    ...path.map((section) => {
+      const href = link(firstPage(section).url)
+      return href === here ? { label: text(section.title) } : { label: text(section.title), href }
+    }),
     { label: text(page.title) },
   ]
 } else if (crumbs) {
