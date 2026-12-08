@@ -240,9 +240,13 @@ if (headings.length) {
 function followHeadings(entries) {
   const flat = (list) => list.flatMap((entry) => [entry, ...flat(entry.children ?? [])])
   const ids = flat(entries).map((entry) => entry.id)
+  let marked
   const mark = () => {
     const passed = ids.filter((id) => document.getElementById(id)?.getBoundingClientRect().top < innerHeight / 3)
     const current = passed.at(-1) ?? ids[0]
+    // Only when the reader reaches another heading: the list is not redrawn on every scroll.
+    if (current === marked) return
+    marked = current
     const withActive = (entry) => ({
       ...toItem(entry),
       active: entry.id === current,
