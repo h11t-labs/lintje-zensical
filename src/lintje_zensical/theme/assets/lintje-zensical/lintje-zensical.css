@@ -29,7 +29,8 @@ a {
 }
 .lintje-zensical-page__nav { grid-area: nav; }
 .lintje-zensical-page__toc { grid-area: toc; }
-.lintje-zensical-page__content { grid-area: content; min-width: 0; }
+/* A word or address longer than the column breaks rather than widen the page. */
+.lintje-zensical-page__content { grid-area: content; min-width: 0; overflow-wrap: break-word; }
 .lintje-zensical-page > [hidden] { display: none; }
 .lintje-zensical-page:has(> .lintje-zensical-page__nav[hidden]) { grid-template-areas: 'toc' 'content'; }
 .lintje-zensical-page:has(> .lintje-zensical-page__toc[hidden]) { grid-template-areas: 'nav' 'content'; }
