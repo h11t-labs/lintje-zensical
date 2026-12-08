@@ -329,3 +329,19 @@ def test_host_script_parses() -> None:
         [node, "--check", str(script)], capture_output=True, check=False, text=True
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_a_site_without_a_start_page_starts_at_its_first_page(tmp_path: Path) -> None:
+    need_lintje()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "eerste.md").write_text("# Eerste\n")
+    (tmp_path / "zensical.toml").write_text(
+        '[project]\nsite_name = "Zonder start"\n\n[project.theme]\nname = "lintje"\n'
+    )
+    site = build(tmp_path)
+    assert context_of((site / "eerste" / "index.html").read_text())["site"]["home"] == (
+        "eerste/"
+    )
+    not_found = (site / "404.html").read_text()
+    assert context_of(not_found)["site"]["home"] == "eerste/"
+    assert 'href: "/eerste/"' in not_found

@@ -15,6 +15,8 @@
 {%- set favicon = config.theme.favicon if own_favicon else ("assets/lintje-zensical/favicon.svg" if lintje_theme == "rijksoverheid" else "") -%}
 {%- set description = page.meta.description if page.meta.description is defined else config.site_description -%}
 {%- from "partials/lintje-zensical.html" import first_url, nav_json -%}
+{#- The start page; a site without one starts at its first page. -#}
+{%- set home_url = nav.homepage.url if nav.homepage else first_url(nav.items[0]) -%}
 {%- macro fallback_items(items) -%}
   {%- for item in items %}
           <li><a href="{{ first_url(item) | url }}"{% if item.active and not item.children %} aria-current="page"{% endif %}>{{ item.title | replace("<", "&lt;") }}</a>
@@ -60,7 +62,7 @@
       {#- The way around before the script has drawn the frame, or without script: the site's
           sections and, under the reader's section, its pages. The shell takes over. -#}
       <nav class="lintje-zensical-fallback" aria-label="Menu">
-        <a class="lintje-zensical-fallback__site" href="{{ nav.homepage.url | url }}">{{ config.site_name | e }}</a>
+        <a class="lintje-zensical-fallback__site" href="{{ home_url | url }}">{{ config.site_name | e }}</a>
         <ul>{{ fallback_items(nav.items) }}
         </ul>
       </nav>
@@ -86,6 +88,7 @@
       {
         "site": {{ {
           "base": base_url,
+          "home": home_url,
           "siteName": config.site_name,
           "siteDescription": config.site_description,
           "repoUrl": config.repo_url,
