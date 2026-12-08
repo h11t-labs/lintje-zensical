@@ -29,6 +29,9 @@
     <link rel="stylesheet" href="{{ root }}/assets/lintje/tokens.css">
     <link rel="stylesheet" href="{{ root }}/assets/lintje/prose.css">
     <link rel="stylesheet" href="{{ root }}/assets/lintje-zensical/lintje-zensical.css">
+    {%- for path in config.extra_css %}
+    <link rel="stylesheet" href="{{ path if "://" in path else root ~ "/" ~ path }}">
+    {%- endfor %}
     {#- Without script the frame never comes: the page shows at once instead of after the wait. -#}
     <noscript><style>lintje-shell:not(:defined) { visibility: visible; animation: none; }</style></noscript>
     <script>

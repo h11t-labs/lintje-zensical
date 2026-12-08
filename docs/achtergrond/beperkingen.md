@@ -8,6 +8,8 @@ description: Wat het ingebouwde thema van Zensical wel kan en dit thema niet.
 - **Een link per coderegel.** Regelnummers staan er, maar zijn geen links: een blok is één stap
   met Tab, niet één per regel.
 - **Vorige en volgende.** Er staan geen links naar de vorige en de volgende pagina onder de tekst.
+- **Diagrammen en formules.** Mermaid en wiskunde tekent het thema niet zelf; je laadt het script
+  ervoor met `extra_javascript`, zie [Instellen](../aan-de-slag/instellen.md#eigen-stijl-en-scripts).
 - **Een eigen link in de menubalk.** Daar staan alleen het menu, zoeken en weergave.
 - **Een andere taal dan Nederlands.** De vaste teksten van het thema, zoals "Op deze pagina" en
   "Zoeken", zijn Nederlands, ook als `language` iets anders zegt.

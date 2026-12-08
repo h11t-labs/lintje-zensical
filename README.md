@@ -122,6 +122,7 @@ Een paar gewone instellingen van Zensical komen ook in beeld:
 | `repo_url` | Een link naar de broncode in de voet |
 | `edit_uri` | Een potlood "Bewerk deze pagina" in de menubalk, en de link onder de tekst. Bij GitHub zet Zensical `edit/master/docs` als je niets opgeeft, dus noem je branch: `edit_uri = "edit/main/docs/"` |
 | `copyright` | Rechtsonder in de voet, als tekst |
+| `extra_css`, `extra_javascript` | Je eigen stijl en scripts op elke pagina; zo laad je ook Mermaid of een script voor formules, die het thema niet zelf tekent |
 | `[project.theme] favicon` | Het icoon in het tabblad, als pad onder `docs/`. Zonder krijgt een site van de Rijksoverheid het lint van de huisstijl; de andere thema's hebben geen eigen favicon, dus geef er daar zelf een |
 | `[project.plugins.git-revision-date-localized]` | "Laatst gewijzigd op …" onder de tekst, uit git |
 
