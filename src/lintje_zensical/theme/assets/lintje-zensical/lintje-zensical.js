@@ -30,6 +30,7 @@ for (const name of used) {
 const { site, nav, page } = JSON.parse(document.getElementById('lintje-zensical-context').textContent)
 const { lintje } = site
 const root = document.documentElement
+const content = document.querySelector('.lintje-zensical-page__content')
 
 /** A URL from Zensical (relative to the site's root) as a link from this page. */
 const link = (url) => `${site.base}/${url ?? ''}`.replace(/\/\.\//g, '/')
@@ -123,9 +124,14 @@ shell.addEventListener('lintje-view-change', (event) => {
 
 /* The page's head: its title, its description and the trail above it ---------------------- */
 
-// The page's h1 is its title; the menu may give it a shorter name.
-const h1 = page.toc.length === 1 && page.toc[0].level === 1 ? page.toc[0] : null
+// The page's h1 is its title; the menu may give it a shorter name. Of several h1's the first is
+// the title only when the page is named after it; the others stay headings in the text.
+const tops = page.toc.filter((entry) => entry.level === 1)
+const h1 = tops.length === 1 || (tops.length > 1 && text(tops[0].title) === text(page.title)) ? tops[0] : null
 const title = text(h1?.title ?? page.title)
+// The header draws the title, so the text's own h1 leaves; any other h1 stays where it is.
+const written = h1 && document.getElementById(h1.id)
+if (written?.localName === 'h1' && content?.contains(written)) written.classList.add('lintje-zensical-page__title')
 
 // The start page opens with Lintje's hero; `hero` in its front matter may add one link onward.
 const hero = document.getElementById('hero')
@@ -178,7 +184,7 @@ if (facts.length) {
     if (index) fact.prepend(' · ')
     line.append(fact)
   })
-  document.querySelector('.lintje-zensical-page__content')?.append(line)
+  content?.append(line)
 }
 
 const crumbs = document.getElementById('crumbs')
@@ -233,7 +239,7 @@ const toItem = (entry) => ({
   items: entry.children?.length ? entry.children.map(toItem) : undefined,
 })
 // The h1 is the page header's title; the list starts at the sections under it.
-const headings = h1 ? h1.children : page.toc
+const headings = h1 ? [...h1.children, ...page.toc.filter((entry) => entry !== h1)] : page.toc
 if (headings.length) {
   toc.groups = [{ label: 'Op deze pagina', items: headings.map(toItem) }]
   followHeadings(headings)
@@ -341,8 +347,6 @@ search.addEventListener('lintje-search', async (event) => {
 search.addEventListener('lintje-close', () => (search.open = false))
 
 /* The content: Lintje's own controls where Markdown writes its own -------------------------- */
-
-const content = document.querySelector('.lintje-zensical-page__content')
 
 // A block that scrolls sideways gets a Tab stop, as lintje-prose gives it (WCAG 2.1.1). A table
 // can't scroll and still fill the column, so it scrolls in prose.css's wrapper, as in lintje-prose.
