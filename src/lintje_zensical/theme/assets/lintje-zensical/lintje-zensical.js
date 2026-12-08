@@ -388,6 +388,16 @@ for (const [n, block] of content.querySelectorAll('.highlight').entries()) {
   block.append(button)
 }
 
+// A task's box sits in a label without words: the task's own text names it.
+for (const box of content.querySelectorAll('.task-list-item input[type="checkbox"]')) {
+  const item = box.closest('.task-list-item')
+  const words = [...item.childNodes]
+    .filter((node) => !['UL', 'OL'].includes(node.nodeName))
+    .map((node) => node.textContent)
+    .join('')
+  box.setAttribute('aria-label', words.replace(/\s+/g, ' ').trim())
+}
+
 // Tabs written with `===` become lintje-tabs, with each block slotted under its tab.
 const tabAddresses = new Map()
 for (const set of content.querySelectorAll('.tabbed-set')) {
