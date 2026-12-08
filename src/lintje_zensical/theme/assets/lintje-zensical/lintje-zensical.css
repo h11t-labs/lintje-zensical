@@ -111,12 +111,12 @@ lintje-shell:not(:defined) {
   to { visibility: visible; }
 }
 
-/* The page header or the hero carries the title once it draws; until then Markdown's own h1 is
-   the title. */
-html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__content > h1:first-child {
+/* The page header or the hero carries the title once it draws: the script marks the h1 it took
+   as title. Until then, and for any other h1, Markdown's own heading stands. */
+.lintje-zensical-page__content .lintje-zensical-page__title {
   display: none;
 }
-html:has(:is(lintje-page-header, lintje-hero):defined) .lintje-zensical-page__content > h1:first-child + * {
+.lintje-zensical-page__content > .lintje-zensical-page__title:first-child + * {
   margin-top: 0;
 }
 
