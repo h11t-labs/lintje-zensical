@@ -4,14 +4,14 @@ Een thema voor [Zensical](https://zensical.org/) waarmee je documentatie eruitzi
 van de Rijksoverheid. Je schrijft je pagina's in gewone Markdown; het thema zet ze in de
 Rijkshuisstijl, met de bouwstenen van [Lintje](https://github.com/h11t-labs/lintje).
 
-![Een pagina met code, in het licht: de logobalk, het menu, de kopband met kruimelpad en titel, de pagina's van de sectie links en Op deze pagina rechts](.github/assets/licht.png)
+![Een pagina met code, in het licht: de logobalk, het menu, de kopband met kruimelpad en titel, en Op deze pagina rechts naast de tekst](.github/assets/licht.png)
 
 ## Wat je krijgt
 
 - **Het kader van de Rijkshuisstijl.** Logobalk met het embleem van je organisatie, een menubalk
   met de secties van je site, een kopband met kruimelpad en titel, en een voet met je eigen links.
-- **Navigatie die meegroeit.** De pagina's van een sectie staan naast de tekst, tot drie niveaus
-  diep. "Op deze pagina" toont de koppen en volgt waar je leest.
+- **Navigatie die meegroeit.** Een sectie in de menubalk opent haar pagina's als submenu. "Op
+  deze pagina" toont de koppen en volgt waar je leest.
 - **Zoeken over de hele site.** Druk op <kbd>/</kbd>; elk resultaat toont een stukje tekst met
   je zoekterm.
 - **Licht en donker.** De lezer kiest zelf, of volgt de instelling van het systeem.
@@ -27,7 +27,7 @@ Rijkshuisstijl, met de bouwstenen van [Lintje](https://github.com/h11t-labs/lint
 <table>
   <tr>
     <td width="68%"><img alt="Een pagina met kerncijfers en een melding, in het donker" src=".github/assets/donker.png"></td>
-    <td width="32%"><img alt="Dezelfde site op een telefoon: de navigatie als knoppen die openklappen" src=".github/assets/mobiel.png"></td>
+    <td width="32%"><img alt="Dezelfde site op een telefoon: het menu achter een knop, Op deze pagina als knop die openklapt" src=".github/assets/mobiel.png"></td>
   </tr>
 </table>
 
@@ -157,7 +157,8 @@ hero:
 ### Het menu
 
 Het bovenste niveau van `nav` in `zensical.toml` staat in de menubalk. Een sectie opent haar
-eerste pagina, en haar pagina's staan dan naast de tekst:
+pagina's als submenu; met `layout = "side"` opent ze haar eerste pagina en staan haar pagina's
+naast de tekst:
 
 ```toml
 [project]

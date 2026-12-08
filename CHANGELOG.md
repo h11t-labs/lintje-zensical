@@ -7,13 +7,17 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
 ### Toegevoegd
 
-- `hide` in de front matter van een pagina laat de pagina's van de sectie (`navigation`) of "Op
-  deze pagina" (`toc`) weg.
+- `hide` in de front matter van een pagina laat "Op deze pagina" (`toc`) weg, of met
+  `layout = "side"` de pagina's van de sectie (`navigation`).
 - Het thema meldt in de console van de browser een eigen `primary_color` die als link te licht
   is op de pagina.
 
 ### Gewijzigd
 
+- Met het menu boven de pagina opent een sectie in de menubalk haar pagina's als submenu. Ze
+  staan niet meer als lijst links naast de tekst, en op een telefoon niet meer als knop erboven:
+  daar staan ze in het menu. Een sectie met één pagina blijft een gewone link, en met
+  `layout = "side"` verandert er niets.
 - Een codeblok of tabel is alleen nog een stap met Tab, en een gebied voor een schermlezer, als
   hij opzij scrolt.
 
