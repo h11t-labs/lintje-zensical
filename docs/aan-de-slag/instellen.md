@@ -66,7 +66,7 @@ Een paar gewone instellingen van Zensical komen ook in beeld:
 - `edit_uri` geeft elke pagina een potlood "Bewerk deze pagina" in de menubalk. Op een smal
   scherm, waar de menubalk inklapt, staat die link onder de tekst. Bij GitHub zet Zensical `edit/master/docs` als je niets opgeeft, dus noem je branch:
   `edit_uri = "edit/main/docs/"`.
-- `copyright` staat rechtsonder in de voet.
+- `copyright` staat rechtsonder in de voet, als tekst: van HTML blijven de woorden over.
 - `favicon` onder `[project.theme]` is het icoon in het tabblad, als pad onder `docs/`. Zonder
   krijgt het thema `rijksoverheid` het lint van de huisstijl. De andere thema's hebben geen eigen
   favicon: geef er daar zelf een.

@@ -20,7 +20,7 @@
 {%- endmacro -%}
 {%- macro fallback_items(items) -%}
   {%- for item in items %}
-          <li><a href="{{ first_url(item) | url }}"{% if item.active and not item.children %} aria-current="page"{% endif %}>{{ item.title }}</a>
+          <li><a href="{{ first_url(item) | url }}"{% if item.active and not item.children %} aria-current="page"{% endif %}>{{ item.title | replace("<", "&lt;") }}</a>
           {%- if item.children and item.active %}<ul>{{ fallback_items(item.children) }}</ul>{% endif %}</li>
   {%- endfor %}
 {%- endmacro -%}
@@ -30,9 +30,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     {%- if description %}
-    <meta name="description" content="{{ description }}">
+    <meta name="description" content="{{ description | e }}">
     {%- endif %}
-    <title>{% if page.title and not is_home %}{{ page.title }} — {% endif %}{{ config.site_name }}</title>
+    {#- A title from a heading comes escaped, one from the front matter as written: only `<` is
+        left to take out of either. -#}
+    <title>{% if page.title and not is_home %}{{ page.title | replace("<", "&lt;") }} — {% endif %}{{ config.site_name | e }}</title>
     {%- if favicon %}
     <link rel="icon" href="{{ favicon | url }}">
     {%- endif %}
@@ -61,7 +63,7 @@
       {#- The way around before the script has drawn the frame, or without script: the site's
           sections and, under the reader's section, its pages. The shell takes over. -#}
       <nav class="lintje-zensical-fallback" aria-label="Menu">
-        <a class="lintje-zensical-fallback__site" href="{{ nav.homepage.url | url }}">{{ config.site_name }}</a>
+        <a class="lintje-zensical-fallback__site" href="{{ nav.homepage.url | url }}">{{ config.site_name | e }}</a>
         <ul>{{ fallback_items(nav.items) }}
         </ul>
       </nav>
@@ -81,7 +83,7 @@
       </div>
       <lintje-footer slot="footer" id="footer"></lintje-footer>
     </lintje-shell>
-    <lintje-app-search id="search" label="Zoeken in {{ config.site_name }}"></lintje-app-search>
+    <lintje-app-search id="search" label="Zoeken in {{ config.site_name | e }}"></lintje-app-search>
     {#- What the host script composes the frame from. -#}
     <script type="application/json" id="lintje-zensical-context">
       {{ {
