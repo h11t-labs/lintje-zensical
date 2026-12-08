@@ -9,6 +9,42 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
 - `primary_color` en `accent_color` onder `[project.extra.lintje]` zetten een eigen primaire kleur en
   accentkleur, bovenop het thema.
+- `extra_css` en `extra_javascript` van Zensical laden de eigen stijl en scripts van een site. Zo
+  laad je ook Mermaid of een script voor formules, die het thema niet zelf tekent.
+- `site_author` staat als auteur in de `<head>`, en elke pagina noemt haar vaste adres
+  (`canonical`) en Zensical als maker.
+- Zoeken vindt de pagina's waarin elk woord van de vraag staat, met of zonder accenten:
+  "kopieren" vindt ook "kopiëren".
+- Een uitklapper (`???`) toont met een pijl dat hij open kan.
+
+### Gewijzigd
+
+- Een pagina draagt van het menu alleen nog wat het kader tekent, niet meer de front matter van
+  elke andere pagina: de pagina's van de voorbeeldsite zijn ruim de helft kleiner.
+- De regelnummers naast een codeblok zijn geen links meer: een blok is één stap met Tab.
+- Het voorbeeld van een eigen primaire kleur is donkergroen (`#275937`); het vorige voorbeeld
+  haalde als link 4,3:1 op de achtergrond van de pagina.
+
+### Opgelost
+
+- Een aanhalingsteken, `&` of `<` in `site_name`, `site_description` of de `description` van een
+  pagina breekt de pagina niet meer, en een titel met `&` staat niet meer als `&amp;` in de
+  kop, het menu en het kruimelpad.
+- Een pagina met meer dan één h1 verliest de eerste niet meer.
+- Een sectie in het kruimelpad is geen link meer naar de pagina waarop je al bent.
+- Een lang woord of adres breekt af in plaats van de pagina te verbreden.
+- Een codeblok met regelnummers is één blok, met de bestandsnaam erboven en de markering over
+  de hele regel.
+- Het anker van elke coderegel is geen lege stap met Tab meer.
+- Een taakvakje in een takenlijst heeft een naam: de tekst van zijn taak.
+- Elk codeblok en elke tabel heeft voor een schermlezer een eigen naam.
+- Een link naar een tabblad (`#__tabbed_1_2`) opent dat tabblad weer.
+- Zonder script werken ook het zevende tot en met het twaalfde tabblad van een reeks.
+- Zoeken blijft niet laden als de index ontbreekt: het zoekt dan in de namen van de pagina's.
+- Een site zonder `index.md` begint bij haar eerste pagina, ook vanaf "niet gevonden".
+- HTML in `copyright` staat niet meer als tekst met haakjes in de voet.
+- "Op deze pagina" wordt niet meer bij elke scrollbeweging opnieuw getekend.
+- De genummerde lijst op de pagina over Markdown is weer genummerd.
 
 ## [0.2.1] - 2026-12-03
 
