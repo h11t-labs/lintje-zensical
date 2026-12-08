@@ -75,6 +75,7 @@ documentatie van die tag bouwt en online zet.
 | --- | --- |
 | `src/lintje_zensical/theme/main.html` | De pagina: het kader van Lintje-elementen, de inhoud erin, de gegevens van Zensical als JSON, en het menu als gewone links voor het script er is |
 | `src/lintje_zensical/theme/404.html` | De pagina voor een adres dat niet bestaat |
+| `src/lintje_zensical/theme/partials/lintje-zensical.html` | Wat beide pagina's delen: het menu als gegevens voor het script, met van elke pagina alleen wat het kader tekent |
 | `src/lintje_zensical/theme/assets/lintje-zensical/lintje-zensical.js` | De host: laadt de tags van het kader (en die in de tekst, als een pagina ze heeft), vult ze, bewaart de modus, zoekt in de index |
 | `src/lintje_zensical/theme/assets/lintje-zensical/lintje-zensical.css` | De indeling van de pagina en wat Markdown meer schrijft dan gewone html (meldingen, syntaxkleuren, voetnoten, takenlijsten) |
 | `src/lintje_zensical/theme/assets/lintje/` | De build van Lintje (niet in git, wel in het pakket) |

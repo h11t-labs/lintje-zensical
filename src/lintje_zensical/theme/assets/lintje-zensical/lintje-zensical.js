@@ -27,12 +27,12 @@ for (const name of used) {
   )
 }
 
-const context = JSON.parse(document.getElementById('lintje-zensical-context').textContent)
-const { page, lintje } = context
+const { site, nav, page } = JSON.parse(document.getElementById('lintje-zensical-context').textContent)
+const { lintje } = site
 const root = document.documentElement
 
 /** A URL from Zensical (relative to the site's root) as a link from this page. */
-const link = (url) => `${context.base}/${url ?? ''}`.replace(/\/\.\//g, '/')
+const link = (url) => `${site.base}/${url ?? ''}`.replace(/\/\.\//g, '/')
 
 // Zensical escapes a title it takes from a heading and leaves one from the front matter as
 // written: only the entities are undone, so both read the same.
@@ -65,9 +65,9 @@ const pagesOf = (item) => (isSection(item) ? item.children.flatMap(pagesOf) : [i
 const firstPage = (item) => (isSection(item) ? pagesOf(item)[0] : item)
 // The narrow menu shows only icons: a page names its own with `icon` in its front matter.
 const iconOf = (item) =>
-  firstPage(item).meta?.icon ?? (item.is_index ? 'functioneel-home' : 'op-kantoor-document-met-lijnen')
+  firstPage(item).icon ?? (item.is_index ? 'functioneel-home' : 'op-kantoor-document-met-lijnen')
 // The bar holds the top level; a section opens its first page and lights up for every page in it.
-const navigation = context.nav.map((item) => ({
+const navigation = nav.map((item) => ({
   label: text(item.title),
   href: link(firstPage(item).url),
   active: item.active,
@@ -76,7 +76,7 @@ const navigation = context.nav.map((item) => ({
 
 /** The sections from the top down to the page: Zensical marks each one on the path `active`. */
 const path = []
-for (let level = context.nav; level; ) {
+for (let level = nav; level; ) {
   const section = level.find((item) => item.active && isSection(item))
   if (!section) break
   path.push(section)
@@ -93,15 +93,15 @@ const ORGANISATIONS = {
   defensie: 'Ministerie van Defensie',
 }
 const emblem = {
-  name: lintje.emblem ?? `embleem-${context.lintjeTheme}`,
-  label: lintje.organisation ?? ORGANISATIONS[context.lintjeTheme] ?? '',
+  name: lintje.emblem ?? `embleem-${site.lintjeTheme}`,
+  label: lintje.organisation ?? ORGANISATIONS[site.lintjeTheme] ?? '',
   byline: lintje.byline,
 }
 
 const shell = document.getElementById('shell')
 const drawShell = () => {
   shell.data = {
-    name: context.siteName,
+    name: site.siteName,
     emblem,
     home: link(''),
     layout: lintje.layout ?? 'top',
@@ -131,7 +131,7 @@ const title = text(h1?.title ?? page.title)
 const hero = document.getElementById('hero')
 if (hero) {
   const { action, href } = page.meta?.hero ?? {}
-  Object.assign(hero, { heading: title, description: page.meta?.description ?? context.siteDescription })
+  Object.assign(hero, { heading: title, description: page.meta?.description ?? site.siteDescription })
   if (action && href) Object.assign(hero, { action, href: /^([a-z]+:|[/#?])/i.test(href) ? href : link(href) })
 }
 
@@ -182,7 +182,7 @@ if (facts.length) {
 }
 
 const crumbs = document.getElementById('crumbs')
-const home = context.nav[0]
+const home = nav[0]
 if (crumbs && home) {
   crumbs.items = [
     { label: text(home.title), href: link(home.url) },
@@ -263,14 +263,12 @@ function followHeadings(entries) {
 /* The foot --------------------------------------------------------------------------------- */
 
 // The repository stands with the links every page carries; the copyright is the foot's note.
-const repository = context.repoUrl
-  ? [{ label: `Broncode op ${context.repoName ?? 'git'}`, href: context.repoUrl }]
-  : []
+const repository = site.repoUrl ? [{ label: `Broncode op ${site.repoName ?? 'git'}`, href: site.repoUrl }] : []
 document.getElementById('footer').data = {
-  tagline: context.siteDescription,
+  tagline: site.siteDescription,
   links: [...(lintje.footer_links ?? []), ...repository],
   // The foot's note is text: of a copyright written as HTML its words stay.
-  note: context.copyright ? plain(context.copyright).trim() : 'Gemaakt met Zensical en Lintje',
+  note: site.copyright ? plain(site.copyright).trim() : 'Gemaakt met Zensical en Lintje',
 }
 
 /* Search: Zensical's index, answered here ------------------------------------------------- */
@@ -301,7 +299,7 @@ const snippet = (body, wanted) => {
 const answer = async (term) => {
   const wanted = term.trim().toLocaleLowerCase('nl')
   if (!wanted) {
-    return [{ label: 'Pagina’s', items: context.nav.flatMap(pagesOf).map((item) => ({ id: item.url, label: text(item.title), href: link(item.url) })) }]
+    return [{ label: 'Pagina’s', items: nav.flatMap(pagesOf).map((item) => ({ id: item.url, label: text(item.title), href: link(item.url) })) }]
   }
   const found = (await loadIndex()).filter((item) => item.haystack.includes(wanted))
   const inTitle = found.filter((item) => item.title.toLocaleLowerCase('nl').includes(wanted))
