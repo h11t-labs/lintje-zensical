@@ -71,10 +71,37 @@ Een paar gewone instellingen van Zensical komen ook in beeld:
   scherm, waar de menubalk inklapt, staat die link onder de tekst. Bij GitHub zet Zensical `edit/master/docs` als je niets opgeeft, dus noem je branch:
   `edit_uri = "edit/main/docs/"`.
 - `copyright` staat rechtsonder in de voet, als tekst: van HTML blijven de woorden over.
+- `extra_css` en `extra_javascript` laden je eigen stijl en scripts, zie
+  [Eigen stijl en scripts](#eigen-stijl-en-scripts).
 - `favicon` onder `[project.theme]` is het icoon in het tabblad, als pad onder `docs/`. Zonder
   krijgt het thema `rijksoverheid` het lint van de huisstijl. De andere thema's hebben geen eigen
   favicon: geef er daar zelf een.
 - Met de plug-in `git-revision-date-localized` staat "Laatst gewijzigd op …" onder de tekst.
+
+## Eigen stijl en scripts
+
+Met `extra_css` en `extra_javascript` van Zensical laadt elke pagina je eigen bestanden, als
+pad onder `docs/` of als adres. De stijl komt na die van het thema, de scripts onderaan de
+pagina.
+
+```toml
+[project]
+extra_css = ["css/eigen.css"]
+extra_javascript = ["js/eigen.js"]
+```
+
+Het thema tekent zelf geen diagrammen of formules. Een `mermaid`-blok of een formule van
+`pymdownx.arithmatex` blijft tekst tot je het script ervoor laadt:
+
+```toml
+[project]
+extra_javascript = ["js/mermaid.min.js"]
+
+[project.markdown_extensions]
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_div_format" },
+]
+```
 
 ## Per pagina
 

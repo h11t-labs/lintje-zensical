@@ -305,6 +305,21 @@ def test_names_with_html_characters_stay_text(awkward: Path) -> None:
     assert '<title>Titel met "tekens" & &lt;meer> — ' in titled
 
 
+def test_own_styles_and_scripts_are_loaded(awkward: Path) -> None:
+    home = (awkward / "index.html").read_text()
+    deep = (awkward / "deel" / "pagina" / "index.html").read_text()
+    assert '<link rel="stylesheet" href="./css/eigen.css">' in home
+    assert '<script src="./js/eigen.js"></script>' in home
+    assert '<link rel="stylesheet" href="../../css/eigen.css">' in deep
+    assert '<script src="../../js/eigen.js"></script>' in deep
+    # After the theme's own sheet, so the site's rules win.
+    assert home.index("lintje-zensical.css") < home.index("css/eigen.css")
+    assert (
+        '<link rel="stylesheet" href="/docs/css/eigen.css">'
+        in (awkward / "404.html").read_text()
+    )
+
+
 def test_menu_in_the_context_carries_no_front_matter(awkward: Path) -> None:
     allowed = {"title", "url", "active", "is_index", "icon", "children"}
 

@@ -50,6 +50,10 @@
     <link rel="stylesheet" href="{{ 'assets/lintje/tokens.css' | url }}">
     <link rel="stylesheet" href="{{ 'assets/lintje/prose.css' | url }}">
     <link rel="stylesheet" href="{{ 'assets/lintje-zensical/lintje-zensical.css' | url }}">
+    {#- The site's own sheets last, so they win from the theme's. -#}
+    {%- for path in config.extra_css %}
+    <link rel="stylesheet" href="{{ path | url }}">
+    {%- endfor %}
     {#- Without script the frame never comes: the page shows at once instead of after the wait. -#}
     <noscript><style>lintje-shell:not(:defined) { visibility: visible; animation: none; }</style></noscript>
     <script>
@@ -117,5 +121,9 @@
         } | tojson }}
       }
     </script>
+    {#- The site's own scripts, after the page they work on. -#}
+    {%- for script in config.extra_javascript %}
+    {{ script | script_tag }}
+    {%- endfor %}
   </body>
 </html>
