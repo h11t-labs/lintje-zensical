@@ -3,6 +3,18 @@
 De wijzigingen per versie, in de vorm van [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/).
 De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [Unreleased]
+
+### Gewijzigd
+
+- Het thema gebruikt Lintje 0.26.0 (was 0.19.0). Op een telefoon staat de inhoud op dezelfde marge
+  als de kop, 20 px, en het kopieericoon van een codeblok heeft de kleur van een knop.
+- Een rij kerncijfers in de tekst kiest haar kolommen naar haar eigen breedte: in een smalle kolom
+  staan er twee naast elkaar in plaats van drie.
+- **Brekend** voor wie deze elementen in de Markdown schrijft: `lintje-grid` heeft geen
+  `variant="kpi-row"` meer, gebruik `lintje-kpi-row`; `lintje-toggle` stuurt geen waarde meer naar
+  een formulier, gebruik `lintje-checkbox`.
+
 ## [0.4.0] - 2026-12-08
 
 ### Toegevoegd
