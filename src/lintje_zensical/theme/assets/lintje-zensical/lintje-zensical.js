@@ -168,7 +168,7 @@ if (written?.localName === 'h1' && content?.contains(written)) written.classList
 const hero = document.getElementById('hero')
 if (hero) {
   const { action, href } = page.meta?.hero ?? {}
-  Object.assign(hero, { heading: title, description: page.meta?.description ?? site.siteDescription })
+  Object.assign(hero, { heading: title, intro: page.meta?.description ?? site.siteDescription })
   if (action && href) Object.assign(hero, { action, href: /^([a-z]+:|[/#?])/i.test(href) ? href : link(href) })
 }
 
@@ -476,7 +476,7 @@ for (const [n, block] of content.querySelectorAll('.highlight').entries()) {
   const button = document.createElement('lintje-copy-button')
   button.target = code.id
   button.iconOnly = true
-  button.variant = 'flat'
+  button.variant = 'tertiary'
   button.size = 'compact'
   button.description = 'code'
   block.append(button)

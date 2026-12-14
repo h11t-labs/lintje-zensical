@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: astral-sh/setup-uv@v10.4.1
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: The tag is the version
         run: test "v$(uv version --short)" = "$GITHUB_REF_NAME"
       - name: The changelog has this version
