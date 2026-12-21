@@ -3,6 +3,18 @@
 De wijzigingen per versie, in de vorm van [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/).
 De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.6.0] - 2026-12-21
+
+### Gewijzigd
+
+- Het thema gebruikt Lintje 0.29.0 (was 0.26.0). Een lange rij tabbladen die niet op één
+  regel past, gaat vanaf 768 px naar een menu "Meer" in plaats van naar een tweede regel; op een
+  telefoon veeg je haar nog steeds opzij. Kies je een ander tabblad, dan glijdt de lijn ernaartoe.
+
+### Opgelost
+
+- Op een telefoon blijft het gekozen tabblad in beeld als het lettertype later binnenkomt.
+
 ## [0.5.0] - 2026-12-14
 
 ### Gewijzigd
@@ -128,6 +140,7 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 - Een menu als gewone links en tabbladen in alleen CSS voor het script er is.
 - De pagina "niet gevonden" werkt ook voor een site in een submap, zoals op GitHub Pages.
 
+[0.6.0]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.6.0
 [0.5.0]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.5.0
 [0.4.0]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.4.0
 [0.3.0]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.3.0
