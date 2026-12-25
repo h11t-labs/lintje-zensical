@@ -3,6 +3,12 @@
 De wijzigingen per versie, in de vorm van [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/).
 De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.7.0] - 2026-12-26
+
+### Gewijzigd
+
+- Het thema gebruikt Lintje 0.30.0 (was 0.29.0). Aan een site verandert niets zichtbaars.
+
 ## [0.6.0] - 2026-12-21
 
 ### Gewijzigd
@@ -140,6 +146,7 @@ De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 - Een menu als gewone links en tabbladen in alleen CSS voor het script er is.
 - De pagina "niet gevonden" werkt ook voor een site in een submap, zoals op GitHub Pages.
 
+[0.7.0]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.7.0
 [0.6.0]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.6.0
 [0.5.0]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.5.0
 [0.4.0]: https://github.com/h11t-labs/lintje-zensical/releases/tag/v0.4.0
