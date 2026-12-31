@@ -3,6 +3,12 @@
 De wijzigingen per versie, in de vorm van [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/).
 De versies volgen [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.7.2] - 2026-12-31
+
+### Gewijzigd
+
+- Het thema gebruikt Lintje 0.30.3 (was 0.30.2). Aan een site verandert niets zichtbaars.
+
 ## [0.7.1] - 2026-12-30
 
 ### Gewijzigd
